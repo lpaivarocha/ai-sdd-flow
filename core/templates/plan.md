@@ -1,9 +1,14 @@
 # Technical Plan: `<Work Title>`
 
 - **Work ID:** `<YYYYMMDD-slug>`
-- **Spec Reference:** `./spec.md`
+- **Track:** `SDD Light` | `SDD Full`
+- **Spec Reference:** `./spec.md` *(ou `Inline (SDD Light)`)*
 - **Approval Status:** `Pending Approval` | `Approved`
-- **Approved At:** `<YYYY-MM-DD HH:MM ou pendente>`
+- **Approved At:** `<YYYY-MM-DD HH:MM ou Pending>`
+
+## Scope & Acceptance Criteria *(Usar apenas em `SDD Light`; em `SDD Full` consultar `./spec.md`)*
+- **In Scope / Out of Scope:** `<resumo objetivo>`
+- **AC-01:** `<critério verificável>` (`unit` / `integration` / `build`)
 
 ## Technical Approach
 Resumo objetivo da arquitetura e estratégia de implementação.
@@ -19,11 +24,17 @@ Resumo objetivo da arquitetura e estratégia de implementação.
 
 ## AI-TDD & Verification Strategy
 - **Scoped Test Command:** `<comando rápido durante o loop Red -> Green>`
-- **Final Verification Commands:** `<suíte completa / lint / build>`
-- **Testability Design Notes:** `<como isolar lógica pura para facilitar testes>`
+- **Final Verification Commands:** `<suíte completa / lint / build / scan-secrets>`
+
+## Tasks (Checklist Executável)
+> Execute em ordem, aplicando **AI-TDD** (Test → Implement → Verify) e marcando `[x]` somente após evidência real.
+
+- [ ] **T-01** — `<descrição curta>` (`Covers: AC-01` | `Target: <arquivos>` | `Verify: <teste>`)
+- [ ] **T-02** — `<descrição curta>` (`Covers: AC-02` | `Target: <arquivos>` | `Verify: <teste>`)
+- [ ] **T-FINAL** — Rodar `sdlc-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
 
 ## Risks & Mitigations
 - **Risk 1:** impacto e mitigação.
 
 ## ADRs Required
-- `None` (ou link para `docs/adr/XXXX-...md`).
+- `None` *(ou link para `docs/adr/XXXX-...md`)*

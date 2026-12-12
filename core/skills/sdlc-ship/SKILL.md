@@ -1,7 +1,7 @@
 ---
 name: sdlc-ship
 description: >-
-  Use esta skill apos sdlc-verify aprovado para preparar mensagem de commit/PR, atualizar documentacao viva (codebase-map.md e architecture.md), conferir higiene do Git e encerrar o work com sdlc-session close.
+  Entrega segura: protecao de branch (PR para main), scan-secrets obrigatorio, docs vivas, resumo de commit/PR e sdlc-session close.
 ---
 
 # Skill: `sdlc-ship` (Delivery & Living Memory)

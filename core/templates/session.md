@@ -13,14 +13,15 @@
   - `<evita a IA repetir erros ou refazer perguntas já respondidas>`
 
 ## Session History
-| # | Started At | Ended At | Effort (min) | Platform / Model | Summary |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `<YYYY-MM-DD HH:MM>` | `<YYYY-MM-DD HH:MM>` | `<0>` | `<tool / model>` | `<resumo curto>` |
+| # | Started At | Ended At | Effort (min) | Orchestrator (Platform / Model) | Subagents & Models | Summary |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `<YYYY-MM-DD HH:MM>` | `<YYYY-MM-DD HH:MM>` | `<0>` | `<tool / model>` | `<ex.: explorer (fast), reviewer (reasoning) ou None>` | `<resumo curto>` |
 
 ## Effort & Token Summary (Preenchido no `sdlc-session close`)
 - **Total Real Effort (`effort_minutes`):** `<soma dos blocos em minutos>`
-- **Estimated Tokens (`tokens_estimated`):** `<estimativa heurística aproximada — ex.: ~45k tokens (baseado em turnos, arquivos lidos e diff)>`
-- **Actual Tokens (`tokens_actual`, opcional):** `<preencher se quiser registrar o valor exato exibido pela IDE>`
+- **Estimated Tokens (`tokens_estimated`):** `<estimativa heurística aproximada — ex.: ~45k tokens>`
+- **Actual Tokens (`tokens_actual`, opcional):** `<valor exato exibido pela IDE, se desejar>`
+- **Models Used (Orchestrator & Subagents):** `<ex.: Orchestrator: <tool / model>; Subagents: scope-guard (fast), reviewer (reasoning)>`
 - **Archived To:** `<caminho no repo de histórico ou "Local only">`
 
 ---

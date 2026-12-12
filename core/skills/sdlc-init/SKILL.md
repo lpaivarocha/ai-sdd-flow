@@ -1,7 +1,7 @@
 ---
 name: sdlc-init
 description: >-
-  Use esta skill para inicializar a estrutura SDD do ai-sdlc-kit em um projeto novo (greenfield) ou existente (brownfield), criando AGENTS.md, docs/project/ (incluindo codebase-map.md compacto), docs/adr/ e configurando .ai-works/ no .gitignore.
+  Bootstrap SDD de projetos greenfield/brownfield: cria AGENTS.md, docs/project/ (codebase-map <= 150 linhas), docs/adr/ e .ai-works/.
 ---
 
 # Skill: `sdlc-init` (Project Bootstrap)

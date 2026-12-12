@@ -1,7 +1,7 @@
 ---
 name: sdlc-spec
 description: >-
-  Use esta skill na fase de concepcao (Discovery Mode) para conduzir um alinhamento interativo com o usuario, eliminar ambiguidades e criar .ai-works/<YYYYMMDD-slug>/spec.md com Acceptance Criteria testaveis.
+  Conducao interativa (Discovery Mode) para criar .ai-works/<YYYYMMDD-slug>/spec.md com Acceptance Criteria testaveis no SDD Full.
 ---
 
 # Skill: `sdlc-spec` (Interactive Discovery & Spec)
@@ -34,7 +34,7 @@ Faça perguntas objetivas (3 a 5 por rodada) cobrindo apenas o que ainda estiver
 3. **Business Rules e Edge Cases** (validações, estados vazios, erros, permissões).
 4. **Critérios de Sucesso / Testabilidade** (como saberemos que está pronto).
 
-Repita o ciclo de perguntas curtas somente até não restarem decisões bloqueantes. A cada rodada (inclusive no `Intake Gate` e no checkpoint final), registre em `## Interaction Log` de `session.md`: prompt/resposta do usuário *verbatim* e questionamentos da IA em bullets objetivos (use `None` / `N/A` quando não houver pergunta pendente).
+Repita o ciclo de perguntas curtas somente até não restarem decisões bloqueantes. Ao fechar a concepção (estratégia **Milestone Flush** — gravação em lote sem editar `session.md` a cada pergunta curta), anexe em `## Interaction Log` de `session.md` o prompt/respostas do usuário *verbatim* e os questionamentos da IA em bullets objetivos (use `None` / `N/A` quando não houver pergunta pendente).
 
 ### 4. Redigir `spec.md`
 Preencha `.ai-works/<YYYYMMDD-slug>/spec.md` seguindo o template `spec.md` (em `sdlc-init/references/templates/spec.md` ou `core/templates/spec.md`), garantindo:
