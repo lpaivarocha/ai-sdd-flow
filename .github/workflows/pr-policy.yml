@@ -1,0 +1,51 @@
+name: PR Policy & CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+
+permissions:
+  contents: read
+
+jobs:
+  validate-pr-branch:
+    name: Validate PR source branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source branch naming convention
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD_REF" =~ ^(feature|hotfix)/[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
+            echo "[OK] Source branch '$HEAD_REF' matches required feature/* or hotfix/* convention."
+          else
+            echo "::error::Invalid PR source branch '$HEAD_REF'. Pull requests into 'main' must originate from 'feature/<slug>' or 'hotfix/<slug>'."
+            exit 1
+          fi
+
+  validate-kit-ci:
+    name: Validate Kit CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run automated tests
+        run: node --test --test-concurrency=1
+
+      - name: Run doctor check
+        run: node scripts/install.mjs doctor
+
+      - name: Build multi-IDE adapters
+        run: node scripts/install.mjs build
