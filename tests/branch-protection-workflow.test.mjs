@@ -69,7 +69,7 @@ describe("ai-sdlc-kit — Branch Protection & PR-Only Workflow", () => {
     assert.match(step1, /Pull Request|\bPR\b/);
   });
 
-  it("AC-04: README documents branch/PR workflow and plugin manifests are bumped to 1.3.0", () => {
+  it("AC-04: README documents branch/PR workflow and plugin manifests are SemVer >= 1.3.0", () => {
     const readme = readText("README.md");
     assert.match(readme, /feature\/<slug>|feature\/\*/);
     assert.match(readme, /hotfix\/<slug>|hotfix\/\*/);
@@ -77,8 +77,11 @@ describe("ai-sdlc-kit — Branch Protection & PR-Only Workflow", () => {
 
     const agyManifest = JSON.parse(readText("adapters/antigravity/plugin.json"));
     const claudeManifest = JSON.parse(readText("adapters/claude-code/plugin.json"));
-    assert.equal(agyManifest.version, "1.3.0");
-    assert.equal(claudeManifest.version, "1.3.0");
+    const m = String(agyManifest.version || "").match(/^(\d+)\.(\d+)\.(\d+)$/);
+    assert.ok(m, `Expected SemVer x.y.z, got "${agyManifest.version}"`);
+    const [, major, minor] = m.map(Number);
+    assert.ok(major > 1 || (major === 1 && minor >= 3), `Expected version >= 1.3.0, got ${agyManifest.version}`);
+    assert.equal(claudeManifest.version, agyManifest.version);
   });
 
   it("AC-05: doctor, build, and multi-IDE dist propagation (rules, skills, manifests) succeed", () => {
@@ -101,10 +104,11 @@ describe("ai-sdlc-kit — Branch Protection & PR-Only Workflow", () => {
       "Copilot instructions must include updated core/AGENTS.md"
     );
 
+    const srcAgyManifest = JSON.parse(readText("adapters/antigravity/plugin.json"));
     const distAgyManifest = JSON.parse(readText("dist/antigravity/plugin.json"));
     const distClaudeManifest = JSON.parse(readText("dist/claude-code/.claude-plugin/plugin.json"));
-    assert.equal(distAgyManifest.version, "1.3.0");
-    assert.equal(distClaudeManifest.version, "1.3.0");
+    assert.equal(distAgyManifest.version, srcAgyManifest.version);
+    assert.equal(distClaudeManifest.version, srcAgyManifest.version);
 
     for (const skill of ["sdlc-implement", "sdlc-ship"]) {
       const src = readText(`core/skills/${skill}/SKILL.md`);

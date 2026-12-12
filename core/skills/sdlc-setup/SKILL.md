@@ -1,7 +1,7 @@
 ---
 name: sdlc-setup
 description: >-
-  Use esta skill quando o usuario clonar o ai-sdlc-kit, quiser verificar pre-requisitos, instalar ou atualizar o plugin localmente (Antigravity, GitHub Copilot ou Claude Code), ou configurar o repositorio opcional de archive de works.
+  Verifica pre-requisitos (Git/Node), roda doctor/build, instala o plugin (Antigravity/Copilot/Claude) e configura archiveRepo.
 ---
 
 # Skill: `sdlc-setup` (Prerequisites, Install & Doctor)

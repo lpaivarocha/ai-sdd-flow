@@ -39,15 +39,16 @@ Padronizar o ciclo completo de engenharia assistida por IA para que qualquer dem
 
 ## 4. Como o Fluxo Funciona
 
-O kit opera em **dois ritmos** para evitar burocracia em tarefas triviais:
+O kit opera em **três trilhas** para evitar burocracia e economizar tokens:
 
-- **`Fast-Track`:** bugfix isolado ou ajuste simples (`<= 2` arquivos, baixo risco) → confirmar entendimento, alterar com escopo mínimo, rodar testes e reportar.
-- **`SDD Full`:** features novas, mudanças arquiteturais ou tarefas médias/grandes:
+- **`Fast-Track` (`<= 2` arquivos, baixo risco):** ajuste simples/bugfix isolado → confirmar entendimento, criar branch `hotfix/*`/`feature/*`, alterar com escopo mínimo, testar e abrir PR (sem `.ai-works/` nem subagents).
+- **`SDD Light` (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` unificado (`Scope`, `AC-XX`, `Target Files` e `Tasks`) + `session.md`, mantendo **Approval Gate** e usando apenas **1** subagent (`reviewer`) no `sdlc-verify`.
+- **`SDD Full` (`> 5` arquivos ou mudança arquitetural):** fluxo completo:
 
 ```mermaid
 flowchart LR
     Init["sdlc-init\n(Bootstrap + codebase-map)"] --> Spec["sdlc-spec\n(Modo Interativo)"]
-    Spec --> Plan["sdlc-plan\n(plan.md + tasks.md + ADRs)"]
+    Spec --> Plan["sdlc-plan\n(plan.md com Tasks + ADRs)"]
     Plan --> Gate{"Approval Gate"}
     Gate -->|"Aprovado"| Impl["sdlc-implement\n(Modo Autonomo + AI-TDD)"]
     Impl <--> Sess["sdlc-session\n(Checkpoint / Resume)"]
@@ -111,14 +112,13 @@ Ao iniciar um trabalho SDD em um projeto que ainda não possui a estrutura, o ag
 │   └── adr/                               # Architecture Decision Records
 └── .ai-works/                             # NAO versionado (gitignored)
     └── 20261212-create-customer-screen/   # Um diretorio por work (YYYYMMDD-slug)
-        ├── spec.md                        # O QUE e POR QUE (Acceptance Criteria testaveis)
-        ├── plan.md                        # COMO (Target Files, AI-TDD, Approval Status)
-        ├── tasks.md                       # Checklist executavel
-        ├── session.md                     # Save-game (topo <=55 linhas) + Interaction Log + metricas
+        ├── spec.md                        # O QUE e POR QUE (SDD Full; opcional no SDD Light)
+        ├── plan.md                        # COMO (Target Files, AI-TDD, Tasks e Approval Status)
+        ├── session.md                     # Save-game (topo <=55 linhas) + Modelos + Interaction Log + metricas
         └── scratch/                       # Arquivos temporarios usados durante o plano
 ```
 
-Ao fechar o work (`sdlc-session close`), o `session.md` consolida o **esforço real (`effort_minutes`)** e a **estimativa transparente de tokens (`tokens_estimated` + `tokens_actual` opcional)**, podendo arquivar a pasta inteira no seu repositório privado de histórico via:
+Ao fechar o work (`sdlc-session close`), o `session.md` consolida o **esforço real (`effort_minutes`)**, a **estimativa transparente de tokens (`tokens_estimated` + `tokens_actual` opcional)** e os **modelos de IA usados pelo orquestrador e subagents**, podendo arquivar a pasta inteira no seu repositório privado de histórico via:
 
 ```bash
 node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-create-customer-screen"
@@ -134,10 +134,10 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 | **`sdlc-setup`** | Verifica pré-requisitos, instala runtimes ausentes (com confirmação), roda `doctor` e instala adaptadores. |
 | **`sdlc-init`** | Bootstrap SDD de projetos novos (*greenfield*) ou existentes (*brownfield*) + `codebase-map.md`. |
 | **`sdlc-spec`** | Modo interativo de concepção: entrevista estruturada + `spec.md` com `Acceptance Criteria` testáveis. |
-| **`sdlc-plan`** | Design técnico (`plan.md` com `Target Files`), ADRs, `tasks.md` e **Approval Gate** obrigatório. |
+| **`sdlc-plan`** | Design técnico (`plan.md` unificado com `Target Files` e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório. |
 | **`sdlc-implement`** | Execução autônoma dentro do plano aprovado com **AI-TDD** e testes escopados. |
-| **`sdlc-session`** | *Save-game* (`checkpoint`), retomada em chat limpo (`resume`) e fechamento com métricas/archive (`close`). |
-| **`sdlc-verify`** | Verificação independente combinando `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
+| **`sdlc-session`** | *Save-game* (`checkpoint`), retomada econômica (`resume` linhas `1–55`), *Milestone Flush* no `Interaction Log` e `close` com métricas, modelos usados e archive. |
+| **`sdlc-verify`** | Verificação independente calibrada pela trilha: `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
 | **`sdlc-ship`** | Proteção da `main` (`feature/*`/`hotfix/*` + PR), gate obrigatório `scan-secrets`, resumo de PR/commit, docs vivas e `close`. |
 | **`sdlc-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
 
@@ -161,7 +161,7 @@ ai-sdlc-kit/
 │   ├── AGENTS.md           # Regras sempre ativas (<= 120 linhas)
 │   ├── skills/             # 9 skills no padrao aberto SKILL.md
 │   ├── agents/             # 4 agents com model_tier abstrato
-│   └── templates/          # 9 templates SDD e session.md
+│   └── templates/          # 8 templates SDD e session.md
 ├── adapters/               # Camada fina por plataforma
 │   ├── antigravity/        # plugin.json + model-map.json
 │   ├── copilot/            # header.md + model-map.json

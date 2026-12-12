@@ -6,10 +6,10 @@
 - **Language / Runtime:** Markdown + Node.js ESM (`>= 18`, zero external dependencies)
 - **Frameworks / Core Libraries:** Node.js built-ins only (`node:fs`, `node:path`, `node:os`, `node:child_process`, `node:url`)
 - **Storage / Persistence:** File-based (`core/`, `adapters/`, `~/.ai-sdlc-kit.json`, `.ai-works/<YYYYMMDD-slug>/`)
-- **Testing & Validation Stack:** `node scripts/install.mjs doctor`, `node scripts/install.mjs build`, Node built-in test runner (`node --test`)
+- **Testing & Validation Stack:** `node scripts/install.mjs doctor`, `node scripts/install.mjs build`, Node built-in test runner (`node --test --test-concurrency=1`)
 
 ## High-Level Structure
-1. **`core/` (Single Source of Truth):** contém as regras universais (`core/AGENTS.md`), as 9 skills (`core/skills/*/SKILL.md`), os 4 subagents com `model_tier` abstrato (`core/agents/*.md`) e os 9 templates SDD (`core/templates/*.md`).
+1. **`core/` (Single Source of Truth):** contém as regras universais (`core/AGENTS.md`), as 9 skills (`core/skills/*/SKILL.md`), os 4 subagents com `model_tier` abstrato (`core/agents/*.md`) e os 8 templates SDD (`core/templates/*.md`).
 2. **`adapters/` (Thin Platform Layer):** manifestos e mapeamentos de `model_tier` para `antigravity` (`plugin.json` + `model-map.json`), `copilot` (`header.md` + `model-map.json`) e `claude-code` (`plugin.json` + `CLAUDE.md.tmpl` + `model-map.json`).
 3. **`scripts/install.mjs` (Compiler & Installer CLI):** valida orçamentos e frontmatters (`doctor`), compila `core/` + `adapters/` para `dist/` (`build`), instala nos destinos globais/locais (`install`), arquiva works concluídos (`archive`) e verifica vazamento de secrets pré-commit (`scan-secrets`).
 

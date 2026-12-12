@@ -1,7 +1,7 @@
 ---
 name: sdlc-meta-author
 description: >-
-  Use esta skill quando o usuario quiser criar ou evoluir uma skill, agent ou rule no ai-sdlc-kit ou no projeto atual, mantendo Progressive Disclosure, portabilidade entre IDEs e economia de tokens.
+  Diretrizes para criar ou evoluir skills, agents e rules no ai-sdlc-kit com Progressive Disclosure, portabilidade e economia de tokens.
 ---
 
 # Skill: `sdlc-meta-author` (Governance for Skills, Agents & Rules)

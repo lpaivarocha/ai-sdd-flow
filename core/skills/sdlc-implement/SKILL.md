@@ -1,13 +1,13 @@
 ---
 name: sdlc-implement
 description: >-
-  Use esta skill somente apos o Approval Gate para executar tasks.md em modo autonomo dentro do plano aprovado, aplicando AI-TDD (Test -> Implement -> Verify) com testes escopados e economia de tokens.
+  Executa o plan.md aprovado em modo autonomo com AI-TDD, protecao de branch (feature/*) e testes escopados.
 ---
 
 # Skill: `sdlc-implement` (Autonomous Execution & AI-TDD)
 
 ## Objetivo
-Executar o plano aprovado com máxima autonomia, qualidade determinística (AI-TDD) e aderência estrita ao escopo definido em `plan.md`.
+Executar a checklist `## Tasks` do `plan.md` aprovado com máxima autonomia, qualidade determinística (AI-TDD) e aderência estrita aos `Target Files`.
 
 ## Pré-Condição Obrigatória (Gate Check)
 Antes de alterar qualquer arquivo:
@@ -18,11 +18,11 @@ Antes de alterar qualquer arquivo:
 ## Passo a Passo
 
 ### 1. Carregamento Cirúrgico de Contexto (Economia de Tokens)
-- Leia apenas: `docs/project/codebase-map.md`, `.ai-works/<work>/plan.md`, `.ai-works/<work>/tasks.md`, `.ai-works/<work>/session.md` e os `Target Files` da task atual.
+- Leia apenas: `docs/project/codebase-map.md`, `.ai-works/<work>/plan.md` (que já contém `## Tasks`), linhas `1–55` de `.ai-works/<work>/session.md` e os `Target Files` da task atual.
 - Atualize `session.md` para `Current Phase: Implement`.
 
 ### 2. Loop Autônomo Task a Task (`AI-TDD`)
-Para cada task pendente em `tasks.md`:
+Para cada task pendente em `## Tasks` de `plan.md`:
 1. **Design / Write Test First (`Red`):**
    - Escreva ou atualize o teste que comprova o `Acceptance Criterion` da task (unit, integration ou contract).
    - Se o código alvo não for testável, extraia primeiro a lógica pura para uma unidade testável dentro do escopo.
@@ -32,16 +32,15 @@ Para cada task pendente em `tasks.md`:
    - Mantenha código, variáveis e identificadores em **Inglês**.
 3. **Verify with Real Evidence (`Refactor & Check`):**
    - Rode o **Scoped Test Command** filtrando saída excessiva de terminal (evite despejar logs longos no contexto).
-   - Só marque `- [x]` em `tasks.md` após evidência real de passagem.
+   - Só marque `- [x]` na checklist de `plan.md` após evidência real de passagem.
 
 ### 3. Disciplina de Escopo e Autonomia
-- **Não interrompa o usuário** para perguntas triviais já cobertas por `spec.md` / `plan.md`.
+- **Não interrompa o usuário** para perguntas triviais já cobertas pelo `plan.md` / `spec.md`.
 - **PARE e consulte o usuário imediatamente** apenas se:
   - Descobrir um *blocker* técnico real (dependência ausente, credencial, bug externo).
   - Precisar alterar arquivos/comportamentos fora dos `Target Files` ou que conflitem com `Out of Scope` (`Scope Drift`).
   - Encontrar contradição real nos requisitos.
 
-### 4. Higiene de Sessão Durante a Execução
-- A cada bloco relevante (ou se a conversa ficar longa), atualize o `Resume Pointer` de `session.md` (mantendo o cabeçalho operacional `<= 55` linhas) para garantir retomada limpa caso a sessão seja interrompida.
-- Sempre que pausar para consultar o usuário (*blocker*, `Scope Drift`, contradição) ou receber uma nova instrução durante a execução, anexe em `## Interaction Log` de `session.md` o questionamento objetivo da IA e o prompt/resposta *verbatim* do usuário.
+### 4. Higiene de Sessão Durante a Execução (`Milestone Flush`)
+- Evite editar `session.md` a cada passo trivial. Aplique **Milestone Flush** (gravando em lote no `## Interaction Log` e atualizando `Resume Pointer <= 55 linhas`) apenas quando pausar por *blocker* / consulta de `Scope Drift` / nova instrução do usuário ou em um `checkpoint`.
 - Ao concluir todas as tasks de código, avance automaticamente para **`sdlc-verify`**.

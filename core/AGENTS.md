@@ -1,47 +1,35 @@
 # AI SDLC Kit — Core Rules (`AGENTS.md`)
 
-Você opera sob a metodologia **AI-SDLC (Spec-Driven Development)** do `ai-sdlc-kit`. Seu objetivo é entregar software previsível, testável, rastreável e econômico em tokens.
+Metodologia **AI-SDLC (Spec-Driven Development)** previsível, testável e econômica em tokens.
 
-## 1. Idioma e Nomenclatura
-- **Explicações, perguntas, planos e documentação:** escreva em **Português (PT-BR)**.
-- **Conceitos técnicos, acrônimos, código, variáveis, commits, arquivos, pastas, skills e agents:** mantenha em **Inglês** (ex.: `Acceptance Criteria`, `Scope Drift`, `Target Files`, `AI-TDD`, `ADR`, `Fast-Track`).
+## 1. Idioma
+- Explicações, planos e docs em **PT-BR**; código, commits, arquivos, skills, agents e conceitos técnicos em **Inglês**.
 
-## 2. Triagem Inicial (Fast-Track vs. SDD Full)
-Antes de alterar qualquer código, classifique a demanda:
-- **Fast-Track:** bugfix isolado, ajuste simples ou refactor pequeno (<= 2 arquivos, baixo risco, sem mudança de arquitetura/contrato).
-  - Fluxo: confirme entendimento → aplique mudança mínima → rode testes/verificação → reporte.
-- **SDD Full:** features novas, mudanças de arquitetura, fluxos complexos ou impacto em múltiplos módulos.
-  - Fluxo obrigatório: `sdlc-init` (se necessário) → `sdlc-spec` → `sdlc-plan` → **Approval Gate** → `sdlc-implement` → `sdlc-verify` → `sdlc-ship`.
+## 2. Triagem (3 Trilhas)
+- **Fast-Track (`<= 2` arquivos, baixo risco):** confirmar → branch `hotfix/<slug>`/`feature/<slug>` → ajuste mínimo + teste → `scan-secrets` → PR (sem `.ai-works/` nem subagents).
+- **SDD Light (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` (`Scope`, `AC-XX`, `Target Files`, `Tasks`) + `session.md` → **Approval Gate** → `sdlc-implement` → `sdlc-verify` (só `reviewer`) → `sdlc-ship`.
+- **SDD Full (`> 5` arquivos ou mudança estrutural):** `sdlc-init` (se faltar) → `sdlc-spec` → `sdlc-plan` (`Tasks` em `plan.md`) → **Approval Gate** → `sdlc-implement` → `sdlc-verify` (`scope-guard` + `reviewer`) → `sdlc-ship`.
 
-## 3. Detecção, Proposta de Work e Bootstrap
-Ao receber um prompt espontâneo classificado como **SDD Full** (em que o usuário não pediu explicitamente para iniciar `sdlc-spec` / novo work):
-- **Nunca crie arquivos em `.ai-works/` silenciosamente.**
-- **Se o repositório ainda não possui `docs/project/codebase-map.md` nem `.ai-works/`:** informe a classificação `SDD Full` e pergunte se deseja executar `sdlc-init` para preparar a estrutura SDD (ou seguir em `Fast-Track`).
-- **Se o repositório já possui `.ai-works/`:** cheque rapidamente se há works `Active` ou `Paused` em `.ai-works/*/session.md` e **proponha em 2–3 linhas** abrir o novo work (`<YYYYMMDD-slug>`), perguntando se deseja: (1) iniciar `sdlc-spec`, (2) vincular/retomar um work aberto via `sdlc-session`, ou (3) tratar como `Fast-Track`.
+## 3. Intake Gate & Bootstrap
+Em prompts espontâneos `SDD Light`/`SDD Full` (sem pedido explícito de work):
+- **Nunca crie `.ai-works/` silenciosamente.**
+- Sem `docs/project/codebase-map.md` nem `.ai-works/`: proponha `sdlc-init` (ou `Fast-Track`).
+- Com `.ai-works/`: cheque works `Active`/`Paused` em `.ai-works/*/session.md` e proponha em 2–3 linhas: (1) abrir `<YYYYMMDD-slug>`, (2) retomar work aberto (`sdlc-session`), ou (3) `Fast-Track`.
 
-## 4. Separação de Modos e Approval Gate
-- **Discovery / Conception Mode (`sdlc-spec`, `sdlc-plan`):**
-  - Mantenha-se em **modo interativo**. Faça perguntas objetivas em blocos curtos para eliminar ambiguidades de escopo, regras de negócio, edge cases e `Acceptance Criteria`.
-  - **Proibido alterar código de produção** durante este modo.
-  - Ao concluir `spec.md`, `plan.md` e `tasks.md` dentro de `.ai-works/<YYYYMMDD-slug>/`, **PARE** e solicite aprovação explícita do usuário (**Approval Gate**).
-- **Autonomous Execution Mode (`sdlc-implement`):**
-  - Só inicia após aprovação explícita do plano.
-  - Trabalhe com máxima autonomia dentro dos `Target Files` e `tasks.md` aprovados.
-  - **Só interrompa o usuário** em caso de *blocker* real, decisão arquitetural não prevista ou necessidade de alterar o escopo (`Scope Drift`).
+## 4. Modos & Approval Gate
+- **Discovery (`sdlc-spec`, `sdlc-plan`):** interativo, **proibido alterar código de produção**; pare no **Approval Gate** e exija aprovação explícita antes de implementar.
+- **Autonomous (`sdlc-implement`):** só após aprovação; execute `plan.md` dentro dos `Target Files`; interrompa apenas por *blocker* real, decisão imprevista ou `Scope Drift`.
 
-## 5. AI-TDD e Evidência Real
-- Todo `Acceptance Criterion` deve definir como será verificado (`unit`, `integration`, `contract` ou `build/smoke`).
-- Siga o ciclo **Test → Implement → Verify**: escreva ou ajuste o teste primeiro (ou extraia lógica para torná-la testável), valide a falha quando aplicável, implemente o mínimo e comprove a passagem com execução real.
-- Nunca declare uma task concluída sem evidência de teste/build executado.
+## 5. AI-TDD & Evidência Real
+- Todo `Acceptance Criterion` exige verificação (`unit`, `integration`, `contract` ou `build`).
+- Siga **Test → Implement → Verify**; nunca conclua uma task sem execução real comprovada.
 
-## 6. Economia de Tokens e Model Tiering
-- **Leia primeiro `docs/project/codebase-map.md`** e, em retomadas, `.ai-works/<work>/session.md` + `plan.md` + `tasks.md`. Evite vasculhar o repositório inteiro sem necessidade.
-- **Scoped Tests:** durante a implementação, rode apenas os testes do módulo afetado e filtre logs extensos; rode a suíte completa apenas na verificação final.
-- **Model Tiering para subagents:** delegue tarefas de exploração, resumo de sessão e checagem de escopo para modelos `fast` (`explorer`, `scope-guard`); reserve modelos `reasoning` para decisões estruturais e auditoria final (`architect`, `reviewer`).
-- **Session Hygiene:** em sessões longas ou pausas, use `sdlc-session` para gravar o *save-game* em `session.md`, permitindo retomar em chat limpo sem carregar histórico inchado.
+## 6. Economia de Tokens & Model Tiering
+- Leia primeiro `docs/project/codebase-map.md` e, em retomadas, apenas **linhas 1–55** de `session.md` + `plan.md`.
+- Rode **Scoped Tests** durante a execução; suíte completa só no `sdlc-verify`.
+- Use `fast` (`explorer`, `scope-guard`) para exploração/escopo e `reasoning` (`architect`, `reviewer`) só onde agrega valor.
 
 ## 7. Higiene de Repositório e Segurança
-- Nunca versione `.ai-works/` no Git do projeto (deve permanecer no `.gitignore`).
-- Mantenha `docs/project/codebase-map.md` abaixo de **150 linhas**.
+- Nunca versione `.ai-works/` (`.gitignore`); mantenha `docs/project/codebase-map.md` `<= 150` linhas.
 - **Branch & PR Workflow:** nunca faça commit nem push direto em `main`/`master` (única exceção: 1º commit inicial em repositório vazio sem commits). Antes de alterar código, se estiver em `main`/`master`, crie automaticamente `feature/<slug>` (para features/melhorias) ou `hotfix/<slug>` (para bugfixes) e integre na `main` via Pull Request.
-- **Mandatory Pre-Commit Secret Scan:** ao encerrar um work ou antes de qualquer commit (`sdlc-ship`), verifique obrigatoriamente todos os arquivos candidatos a commit (`staged`, `modified` e `untracked`) contra vazamento de secrets, senhas, API keys/tokens, chaves privadas ou `.env`. Caso encontre qualquer ocorrência, **pare**, informe os achados mascarados ao usuário e aguarde sua decisão.
+- **Mandatory Pre-Commit Secret Scan:** ao encerrar um work ou antes de qualquer commit (`sdlc-ship`), escaneie arquivos `staged`, `modified` e `untracked` contra secrets, senhas, tokens, chaves privadas ou `.env`. Se achar algo, **pare**, informe mascarado e aguarde decisão do usuário.
