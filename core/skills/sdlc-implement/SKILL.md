@@ -13,6 +13,7 @@ Executar o plano aprovado com máxima autonomia, qualidade determinística (AI-T
 Antes de alterar qualquer arquivo:
 1. Leia `.ai-works/<work>/plan.md` e verifique `Approval Status: Approved`.
 2. **Se NÃO estiver aprovado**, pare imediatamente e retorne ao **Approval Gate** de `sdlc-plan`.
+3. **Proteção de Branch (`main`/`master`):** se o repositório Git já possui commits e a branch atual for `main` ou `master`, crie/troque automaticamente para `feature/<slug>` (usando o `<slug>` do work) antes de alterar qualquer arquivo (código ou testes). Se já estiver em uma branch `feature/*` ou `hotfix/*` dedicada, reutilize-a.
 
 ## Passo a Passo
 

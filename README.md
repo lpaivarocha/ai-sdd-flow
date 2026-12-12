@@ -32,7 +32,7 @@ Padronizar o ciclo completo de engenharia assistida por IA para que qualquer dem
 | **Continuidade Real de Sessão** | Cada trabalho gera um `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* no topo + `Interaction Log` *append-only* no rodapé com prompts/respostas literais do usuário e perguntas objetivas da IA). Na retomada (`resume`), o agente lê só o cabeçalho (`linhas 1–55`) para economizar tokens. |
 | **Autonomia com Controle** | **Modo Interativo** na concepção (`sdlc-spec` + `sdlc-plan`) → **Approval Gate** obrigatório → **Modo Autônomo** na execução (`sdlc-implement`) auditado por um **`scope-guard`** independente contra o `git diff`. |
 | **Qualidade Testável (`AI-TDD`)** | Todo `Acceptance Criterion` nasce com estratégia de verificação. A IA segue **Test → Implement → Verify** e nunca marca uma task concluída sem evidência real de execução. |
-| **Zero Poluição no Git do Projeto** | Documentação viva (`docs/project/`, `docs/adr/`) fica versionada no projeto; planos, rascunhos e logs de sessão ficam em `.ai-works/` (no `.gitignore`), com opção de arquivar works concluídos em um repositório privado de histórico. |
+| **Zero Poluição e Proteção da `main`** | Documentação viva (`docs/project/`, `docs/adr/`) fica versionada; `.ai-works/` fica no `.gitignore` (com archive opcional). Nenhum commit vai direto para `main`/`master` — o agente cria automaticamente `feature/<slug>` ou `hotfix/<slug>` e integra via **Pull Request**. |
 | **Portabilidade Multi-IDE** | Uma única fonte de verdade (`core/`) compilada para **Antigravity** (plugin nativo), **GitHub Copilot** (`.github/`) e **Claude Code** (adaptador mínimo customizável). |
 
 ---
@@ -138,7 +138,7 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 | **`sdlc-implement`** | Execução autônoma dentro do plano aprovado com **AI-TDD** e testes escopados. |
 | **`sdlc-session`** | *Save-game* (`checkpoint`), retomada em chat limpo (`resume`) e fechamento com métricas/archive (`close`). |
 | **`sdlc-verify`** | Verificação independente combinando `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
-| **`sdlc-ship`** | Gate obrigatório `scan-secrets` (bloqueia e consulta o usuário se achar senhas/tokens), resumo de PR/commit, docs vivas e `close`. |
+| **`sdlc-ship`** | Proteção da `main` (`feature/*`/`hotfix/*` + PR), gate obrigatório `scan-secrets`, resumo de PR/commit, docs vivas e `close`. |
 | **`sdlc-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
 
 ### Agents (`core/agents/`) e `Model Tiering`
