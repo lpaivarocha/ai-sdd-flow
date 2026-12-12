@@ -38,7 +38,7 @@ Crie `.ai-works/<work>/tasks.md` quebrando o plano em tasks pequenas, ordenadas 
 - A última task (`T-FINAL`) deve sempre incluir `sdlc-verify` (`scope-guard` + `reviewer`) e execução da suíte completa.
 
 ### 5. Atualizar `session.md` e Acionar o Approval Gate
-- Atualize `.ai-works/<work>/session.md` para `Current Phase: Approval Gate`.
+- Atualize `.ai-works/<work>/session.md` para `Current Phase: Approval Gate` e anexe no `## Interaction Log` os questionamentos objetivos de revisão/aprovação e toda resposta ou pedido de ajuste do usuário (*verbatim*).
 - Apresente um resumo conciso do plano (abordagem, `Target Files`, estratégia AI-TDD, riscos e número de tasks) com links para `spec.md`, `plan.md` e `tasks.md`.
 - **PARE** e pergunte explicitamente: *"Plano e spec prontos. Aprova o início da execução autônoma (`sdlc-implement`)?"*
-- Só após o "sim" do usuário marque `Approval Status: Approved` (com timestamp) e avance para `sdlc-implement`.
+- Só após o "sim" do usuário registre a resposta *verbatim* no `## Interaction Log`, marque `Approval Status: Approved` (com timestamp) e avance para `sdlc-implement`.

@@ -29,7 +29,7 @@ Padronizar o ciclo completo de engenharia assistida por IA para que qualquer dem
 | Ganho | Como o `ai-sdlc-kit` entrega na prática |
 | :--- | :--- |
 | **Economia de Tokens** | `AGENTS.md` ultra-enxuto (< 120 linhas), *Progressive Disclosure* nas skills, `codebase-map.md` compacto (< 150 linhas), `Target Files` explícitos no plano, testes escopados e **Model Tiering** (`fast` para exploração/checagem de escopo, `reasoning` só onde precisa). |
-| **Continuidade Real de Sessão** | Cada trabalho gera um `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game*) com ponto exato de retomada, decisões e hipóteses já descartadas. Você abre um **chat limpo** — até em outra IDE — e retoma sem perder contexto. |
+| **Continuidade Real de Sessão** | Cada trabalho gera um `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* no topo + `Interaction Log` *append-only* no rodapé com prompts/respostas literais do usuário e perguntas objetivas da IA). Na retomada (`resume`), o agente lê só o cabeçalho (`linhas 1–55`) para economizar tokens. |
 | **Autonomia com Controle** | **Modo Interativo** na concepção (`sdlc-spec` + `sdlc-plan`) → **Approval Gate** obrigatório → **Modo Autônomo** na execução (`sdlc-implement`) auditado por um **`scope-guard`** independente contra o `git diff`. |
 | **Qualidade Testável (`AI-TDD`)** | Todo `Acceptance Criterion` nasce com estratégia de verificação. A IA segue **Test → Implement → Verify** e nunca marca uma task concluída sem evidência real de execução. |
 | **Zero Poluição no Git do Projeto** | Documentação viva (`docs/project/`, `docs/adr/`) fica versionada no projeto; planos, rascunhos e logs de sessão ficam em `.ai-works/` (no `.gitignore`), com opção de arquivar works concluídos em um repositório privado de histórico. |
@@ -88,6 +88,9 @@ node scripts/install.mjs install claude --target /caminho/do/seu-projeto
 
 # 5. (Opcional) Configurar repositorio privado para arquivar works encerrados
 node scripts/install.mjs config --archive-repo /caminho/do/ai-works-history
+
+# 6. Verificar arquivos candidatos a commit contra vazamento de secrets/senhas
+node scripts/install.mjs scan-secrets --target /caminho/do/seu-projeto
 ```
 
 ---
@@ -111,7 +114,7 @@ Ao iniciar um trabalho SDD em um projeto que ainda não possui a estrutura, o ag
         ├── spec.md                        # O QUE e POR QUE (Acceptance Criteria testaveis)
         ├── plan.md                        # COMO (Target Files, AI-TDD, Approval Status)
         ├── tasks.md                       # Checklist executavel
-        ├── session.md                     # Save-game, historico, effort_minutes e tokens
+        ├── session.md                     # Save-game (topo <=55 linhas) + Interaction Log + metricas
         └── scratch/                       # Arquivos temporarios usados durante o plano
 ```
 
@@ -135,7 +138,7 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 | **`sdlc-implement`** | Execução autônoma dentro do plano aprovado com **AI-TDD** e testes escopados. |
 | **`sdlc-session`** | *Save-game* (`checkpoint`), retomada em chat limpo (`resume`) e fechamento com métricas/archive (`close`). |
 | **`sdlc-verify`** | Verificação independente combinando `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
-| **`sdlc-ship`** | Resumo de PR/commit, atualização de documentação viva, checagem de Git e fechamento do work. |
+| **`sdlc-ship`** | Gate obrigatório `scan-secrets` (bloqueia e consulta o usuário se achar senhas/tokens), resumo de PR/commit, docs vivas e `close`. |
 | **`sdlc-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
 
 ### Agents (`core/agents/`) e `Model Tiering`
@@ -164,7 +167,7 @@ ai-sdlc-kit/
 │   ├── copilot/            # header.md + model-map.json
 │   └── claude-code/        # plugin.json + CLAUDE.md.tmpl + model-map.json
 └── scripts/
-    └── install.mjs         # CLI zero-dependency (doctor, build, install, config, archive)
+    └── install.mjs         # CLI zero-dependency (doctor, build, install, config, archive, scan-secrets)
 ```
 
 ---

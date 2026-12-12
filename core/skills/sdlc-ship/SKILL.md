@@ -11,10 +11,17 @@ Fechar o ciclo de entrega com documentação viva atualizada, PR/commit rastreá
 
 ## Passo a Passo
 
-### 1. Higiene de Git (Safety Check)
-Execute `git status` e garanta que:
-- **Nenhum arquivo de `.ai-works/`** aparece como *untracked* ou *staged*.
-- Não existem arquivos temporários, segredos ou logs esquecidos.
+### 1. Higiene de Git e Varredura Forçada de Secrets (`Pre-Commit Security Gate`)
+Antes de preparar qualquer commit/PR ou encerrar o work, execute obrigatoriamente a varredura de secrets nos arquivos candidatos a commit (`staged`, `modified` e `untracked`):
+1. Execute o scanner determinístico do kit (usando `kitRoot` de `~/.ai-sdlc-kit.json` ou o caminho local do kit):
+   ```bash
+   node <caminho-do-ai-sdlc-kit>/scripts/install.mjs scan-secrets --target .
+   ```
+   *(Se o CLI não estiver acessível no ambiente, inspecione obrigatoriamente `git status --porcelain`, `git diff`, `git diff --cached` e o conteúdo dos arquivos `untracked` procurando `.ai-works/`, `.env*`, `*.pem`/`*.key`, blocos `PRIVATE KEY`, tokens/API keys, URIs com `user:pass@` e atribuições de `password`/`secret`/`token`.)*
+2. **Gate de Bloqueio e Decisão do Usuário:** se **qualquer** suspeita for encontrada:
+   - **PARE imediatamente** (não faça `git commit`/`push` nem rode `close` ainda).
+   - Informe ao usuário cada ocorrência (`arquivo:linha` + tipo detectado) com o **valor sensível mascarado** (nunca exiba a senha/chave inteira em texto aberto).
+   - Pergunte explicitamente ao usuário como proceder: **(a)** externalizar para variável de ambiente/remover o valor, **(b)** adicionar o arquivo ao `.gitignore`, ou **(c)** prosseguir por se tratar de falso-positivo/fixture fictícia confirmada. Registre o alerta e a decisão *verbatim* no `## Interaction Log` de `session.md`.
 
 ### 2. Atualizar Memória Viva do Projeto (Somente se Necessário)
 Verifique se o work alterou módulos, entrypoints, stack ou comandos principais:

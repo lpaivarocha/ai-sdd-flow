@@ -22,3 +22,16 @@
 - **Estimated Tokens (`tokens_estimated`):** `<estimativa heurística aproximada — ex.: ~45k tokens (baseado em turnos, arquivos lidos e diff)>`
 - **Actual Tokens (`tokens_actual`, opcional):** `<preencher se quiser registrar o valor exato exibido pela IDE>`
 - **Archived To:** `<caminho no repo de histórico ou "Local only">`
+
+---
+
+## Interaction Log (Append-Only — Não ler no `resume` padrão)
+> No `sdlc-session resume`, leia por padrão apenas o cabeçalho operacional deste arquivo (linhas 1–55). Consulte esta seção apenas sob demanda para auditar decisões ou prompts específicos.
+
+### [`<YYYY-MM-DD HH:MM>`] Phase: `<Spec | Plan | Approval Gate | Implement | Verify | Ship>`
+- **User Prompt (Verbatim):**
+  > `<texto literal enviado pelo usuário>`
+- **AI Questions (Objective):**
+  - `<pergunta objetiva feita pela IA, ou "None">`
+- **User Answer (Verbatim):**
+  > `<resposta literal do usuário, ou "N/A">`

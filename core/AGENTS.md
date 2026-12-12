@@ -40,6 +40,7 @@ Ao receber um prompt espontâneo classificado como **SDD Full** (em que o usuár
 - **Model Tiering para subagents:** delegue tarefas de exploração, resumo de sessão e checagem de escopo para modelos `fast` (`explorer`, `scope-guard`); reserve modelos `reasoning` para decisões estruturais e auditoria final (`architect`, `reviewer`).
 - **Session Hygiene:** em sessões longas ou pausas, use `sdlc-session` para gravar o *save-game* em `session.md`, permitindo retomar em chat limpo sem carregar histórico inchado.
 
-## 7. Higiene de Repositório
+## 7. Higiene de Repositório e Segurança
 - Nunca versione `.ai-works/` no Git do projeto (deve permanecer no `.gitignore`).
 - Mantenha `docs/project/codebase-map.md` abaixo de **150 linhas**.
+- **Mandatory Pre-Commit Secret Scan:** ao encerrar um work ou antes de qualquer commit (`sdlc-ship`), verifique obrigatoriamente todos os arquivos candidatos a commit (`staged`, `modified` e `untracked`) contra vazamento de secrets, senhas, API keys/tokens, chaves privadas ou `.env`. Caso encontre qualquer ocorrência, **pare**, informe os achados mascarados ao usuário e aguarde sua decisão.

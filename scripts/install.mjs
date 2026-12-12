@@ -10,12 +10,13 @@
  *   node scripts/install.mjs install claude --target <project-dir>
  *   node scripts/install.mjs config --archive-repo <path>
  *   node scripts/install.mjs archive --work <work-dir> [--archive-repo <path>] [--project <name>]
+ *   node scripts/install.mjs scan-secrets [--target <project-dir>]
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -254,6 +255,15 @@ function buildClaudeCode() {
   return out;
 }
 
+function resolveGitBin() {
+  if (checkCmd("git --version")) return "git";
+  if (process.platform === "win32") {
+    const winGit = "C:\\Program Files\\Git\\cmd\\git.exe";
+    if (fs.existsSync(winGit)) return winGit;
+  }
+  return null;
+}
+
 function checkCmd(cmd) {
   try {
     return execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -274,7 +284,10 @@ function runDoctor() {
     issues++;
   }
 
-  const gitVer = checkCmd("git --version");
+  const gitBin = resolveGitBin();
+  const gitVer = gitBin
+    ? execFileSync(gitBin, ["--version"], { encoding: "utf8" }).trim()
+    : null;
   if (gitVer) {
     console.log(`[OK] ${gitVer}`);
   } else {
@@ -450,6 +463,338 @@ function runArchive(flags) {
   console.log(`[OK] Archived work "${workId}" to: ${dest}`);
 }
 
+function maskSecret(raw) {
+  const clean = String(raw || "").trim();
+  if (clean.length <= 8) return "******";
+  if (clean.length <= 14) return `${clean.slice(0, 2)}****`;
+  return `${clean.slice(0, 4)}****`;
+}
+
+function isLikelyPlaceholder(raw) {
+  const val = String(raw || "").trim();
+  if (!val) return true;
+  if ((val.startsWith("<") && val.endsWith(">")) || val.includes("${") || val.includes("{{")) {
+    return true;
+  }
+  if (/^\$[A-Za-z_][A-Za-z0-9_]*$/.test(val)) return true;
+  if (
+    /^(?:true|false|none|null|undefined|example|sample|dummy|placeholder|changeme|replace[_-]?me|todo|pending|redacted|masked|\*+|x{4,}|\.+)$/i.test(
+      val
+    )
+  ) {
+    return true;
+  }
+  if (/^(?:your|my|example|sample|dummy|placeholder|test|fake|mock)[_-]/i.test(val)) {
+    return true;
+  }
+  return false;
+}
+
+function isSensitiveKeyName(key) {
+  const k = String(key || "").trim();
+  if (!k) return false;
+  if (
+    /(?:^|[._-])(?:password|passwd|pwd|secret|api[_-]?key|private[_-]?key|(?:(?:api|access|auth|bearer|bot|client|oauth|private|refresh|secret)[_-]?)?token)$/i.test(
+      k
+    )
+  ) {
+    return true;
+  }
+  if (/[a-z0-9](?:Password|Passwd|Pwd|Secret|ApiKey|PrivateKey|Token)$/.test(k)) {
+    return true;
+  }
+  return false;
+}
+
+function isUnquotedCodeOrPathValue(val) {
+  if (val.includes("(") || val.includes(")") || val.includes("[") || val.includes("]")) return true;
+  if (/^(?:process\.env|os\.environ|env\.|flags\.|meta\.|this\.|self\.)/.test(val)) return true;
+  if (/^https?:\/\/[^@\s]+$/i.test(val)) return true;
+  if (/^(?:\.{1,2}\/|\/|[A-Za-z]:\\)/.test(val)) return true;
+  return false;
+}
+
+function collectCandidateCommitFiles(gitBin, repoRoot, relSubdir) {
+  const out = execFileSync(gitBin, ["status", "--porcelain", "-z", "-uall"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const tokens = out.split("\0").filter((t) => t.length > 0);
+  const entries = new Map();
+  for (let i = 0; i < tokens.length; i++) {
+    const entry = tokens[i];
+    const status = entry.slice(0, 2);
+    const relPath = entry.slice(3);
+    if (status[0] === "R" || status[0] === "C") {
+      i++; // skip original path entry in porcelain -z
+    }
+    if (!relPath) continue;
+    const normPath = relPath.replace(/\\/g, "/");
+    if (relSubdir && normPath !== relSubdir && !normPath.startsWith(`${relSubdir}/`)) {
+      continue;
+    }
+
+    const indexStatus = status[0];
+    const worktreeStatus = status[1];
+    const hasStagedBlob = ["A", "M", "R", "C"].includes(indexStatus);
+    const hasWorktreeFile =
+      worktreeStatus !== "D" && indexStatus !== "D"
+        ? true
+        : fs.existsSync(path.join(repoRoot, relPath));
+
+    if (!hasStagedBlob && !hasWorktreeFile) continue;
+
+    entries.set(normPath, {
+      relPath,
+      normPath,
+      hasStagedBlob,
+      hasWorktreeFile,
+    });
+  }
+  return Array.from(entries.values());
+}
+
+function scanBufferLinesForSecrets(buf, normPath, sourceTag = "") {
+  const findings = [];
+  const sampleLen = Math.min(buf.length, 8192);
+  for (let i = 0; i < sampleLen; i++) {
+    if (buf[i] === 0) return findings; // skip binary files
+  }
+
+  const suffix = sourceTag ? ` (${sourceTag})` : "";
+  const lines = buf.toString("utf8").split(/\r?\n/);
+  const privateKeyRe = /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY(?: BLOCK)?-----/;
+  const tokenRe =
+    /\b(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9\-_]{20,}|sk-(?:proj-|ant-)?[A-Za-z0-9\-_]{20,}|AIza[0-9A-Za-z\-_]{35}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9\-]{10,}|(?:sk|rk)_live_[0-9a-zA-Z]{16,})\b/g;
+  const uriRe =
+    /\b(postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp|https?):\/\/([^:\s/"'`]+):([^@\s/"'`]+)@/gi;
+  const quotedAssignRe =
+    /["'`]?([A-Za-z_][A-Za-z0-9_.-]*)["'`]?\s*[:=]\s*["'`]([^"'`\r\n]{6,})["'`]/g;
+  const unquotedAssignRe =
+    /^\s*(?:export\s+|-\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*[:=]\s*([^\s#"'\`;,(){}\[\]\r\n]{6,})\s*(?:#.*)?$/;
+
+  for (let idx = 0; idx < lines.length; idx++) {
+    const line = lines[idx];
+    const lineNo = idx + 1;
+
+    if (privateKeyRe.test(line)) {
+      findings.push({
+        file: normPath,
+        line: lineNo,
+        rule: "private-key-block",
+        preview: `-----BEGIN *** PRIVATE KEY-----${suffix}`,
+      });
+    }
+
+    for (const tokenMatch of line.matchAll(tokenRe)) {
+      if (!isLikelyPlaceholder(tokenMatch[1])) {
+        findings.push({
+          file: normPath,
+          line: lineNo,
+          rule: "api-token",
+          preview: `${maskSecret(tokenMatch[1])}${suffix}`,
+        });
+      }
+    }
+
+    for (const uriMatch of line.matchAll(uriRe)) {
+      if (!isLikelyPlaceholder(uriMatch[3])) {
+        findings.push({
+          file: normPath,
+          line: lineNo,
+          rule: "credential-uri",
+          preview: `${uriMatch[1]}://${uriMatch[2]}:${maskSecret(uriMatch[3])}@...${suffix}`,
+        });
+      }
+    }
+
+    let matchedQuotedOnLine = false;
+    for (const assignMatch of line.matchAll(quotedAssignRe)) {
+      const key = assignMatch[1];
+      const val = assignMatch[2];
+      if (isSensitiveKeyName(key) && !isLikelyPlaceholder(val)) {
+        matchedQuotedOnLine = true;
+        findings.push({
+          file: normPath,
+          line: lineNo,
+          rule: "hardcoded-secret",
+          preview: `${key} = "${maskSecret(val)}"${suffix}`,
+        });
+      }
+    }
+
+    if (!matchedQuotedOnLine) {
+      const unquotedMatch = line.match(unquotedAssignRe);
+      if (unquotedMatch) {
+        const key = unquotedMatch[1];
+        const val = unquotedMatch[2];
+        if (
+          isSensitiveKeyName(key) &&
+          !isLikelyPlaceholder(val) &&
+          !isUnquotedCodeOrPathValue(val)
+        ) {
+          findings.push({
+            file: normPath,
+            line: lineNo,
+            rule: "hardcoded-secret",
+            preview: `${key} = ${maskSecret(val)}${suffix}`,
+          });
+        }
+      }
+    }
+  }
+
+  return findings;
+}
+
+function scanCandidateEntryForSecrets(gitBin, repoRoot, entry) {
+  const findings = [];
+  const { relPath, normPath, hasStagedBlob, hasWorktreeFile } = entry;
+  const base = path.basename(normPath);
+  const baseLower = base.toLowerCase();
+
+  if (/(?:^|\/)\.ai-works(?:\/|$)/.test(normPath)) {
+    findings.push({
+      file: normPath,
+      line: 1,
+      rule: "forbidden-file:ai-works",
+      preview: "Non-versioned .ai-works/ file pending commit",
+    });
+    return findings;
+  }
+
+  const allowedEnvExamples = new Set([
+    ".env.example",
+    ".env.sample",
+    ".env.template",
+    ".env.test.example",
+  ]);
+  const isDotEnvFile =
+    baseLower === ".env" ||
+    baseLower === ".envrc" ||
+    (baseLower.startsWith(".env.") && !allowedEnvExamples.has(baseLower)) ||
+    (baseLower.endsWith(".env") && !allowedEnvExamples.has(baseLower));
+  if (isDotEnvFile) {
+    findings.push({
+      file: normPath,
+      line: 1,
+      rule: "forbidden-file:dotenv",
+      preview: `Sensitive environment file (${base}) pending commit`,
+    });
+  }
+
+  if (
+    /\.(?:pem|key|p12|pfx|jks|keystore)$/i.test(base) ||
+    /^id_(?:rsa|dsa|ecdsa|ed25519)$/i.test(base)
+  ) {
+    findings.push({
+      file: normPath,
+      line: 1,
+      rule: "forbidden-file:keyfile",
+      preview: `Private key / certificate store (${base}) pending commit`,
+    });
+  }
+
+  const maxBytes = 2 * 1024 * 1024;
+  let worktreeBuf = null;
+
+  if (hasWorktreeFile) {
+    const fullPath = path.join(repoRoot, relPath);
+    try {
+      const stat = fs.lstatSync(fullPath);
+      if (stat.isSymbolicLink()) {
+        return findings;
+      }
+      if (stat.isFile()) {
+        if (stat.size > maxBytes) {
+          console.warn(`[WARN] Skipping large working-tree file (>2MB): ${normPath}`);
+        } else {
+          worktreeBuf = fs.readFileSync(fullPath);
+          findings.push(...scanBufferLinesForSecrets(worktreeBuf, normPath));
+        }
+      }
+    } catch {
+      // Ignore vanished file
+    }
+  }
+
+  if (hasStagedBlob) {
+    try {
+      const stagedBuf = execFileSync(gitBin, ["show", `:${normPath}`], {
+        cwd: repoRoot,
+        maxBuffer: maxBytes + 1024,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      if (!worktreeBuf || !stagedBuf.equals(worktreeBuf)) {
+        findings.push(...scanBufferLinesForSecrets(stagedBuf, normPath, "staged"));
+      }
+    } catch {
+      // Ignore oversized or non-blob index entry
+    }
+  }
+
+  return findings;
+}
+
+function runScanSecrets(flags) {
+  if (flags.target === true) {
+    console.error("[ERROR] --target requires a directory path.");
+    process.exit(1);
+  }
+  const targetDir = flags.target ? path.resolve(String(flags.target)) : process.cwd();
+  if (!fs.existsSync(targetDir)) {
+    console.error(`[ERROR] Target directory does not exist: ${targetDir}`);
+    process.exit(1);
+  }
+  const gitBin = resolveGitBin();
+  if (!gitBin) {
+    console.error("[ERROR] Git binary not found on PATH.");
+    process.exit(1);
+  }
+
+  let repoRoot;
+  let candidateEntries;
+  try {
+    repoRoot = path.resolve(
+      execFileSync(gitBin, ["rev-parse", "--show-toplevel"], {
+        cwd: targetDir,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      }).trim()
+    );
+    const rel = path.relative(repoRoot, targetDir).replace(/\\/g, "/");
+    const relSubdir = rel && rel !== "." && !rel.startsWith("..") ? rel : "";
+    candidateEntries = collectCandidateCommitFiles(gitBin, repoRoot, relSubdir);
+  } catch (err) {
+    console.error(`[ERROR] Failed to inspect Git working tree at ${targetDir}: ${err.message}`);
+    process.exit(1);
+  }
+
+  const findings = [];
+  for (const entry of candidateEntries) {
+    findings.push(...scanCandidateEntryForSecrets(gitBin, repoRoot, entry));
+  }
+
+  if (findings.length === 0) {
+    console.log(
+      `[OK] Secret scan passed: ${candidateEntries.length} candidate file(s) checked, 0 potential secrets found.`
+    );
+    process.exit(0);
+  }
+
+  console.log(
+    `[ALERT] Potential secret(s) detected in ${findings.length} location(s) pending commit:`
+  );
+  for (const f of findings) {
+    console.log(`  - ${f.file}:${f.line} [${f.rule}] ${f.preview}`);
+  }
+  console.log(
+    "\nDecision required: inform the user and ask how to proceed (move to env var, add to .gitignore, or confirm false positive)."
+  );
+  process.exit(1);
+}
+
 const { positional, flags } = parseArgs(process.argv.slice(2));
 const [command, sub] = positional;
 
@@ -469,6 +814,9 @@ switch (command) {
   case "archive":
     runArchive(flags);
     break;
+  case "scan-secrets":
+    runScanSecrets(flags);
+    break;
   default:
     console.log(`ai-sdlc-kit CLI
 
@@ -480,6 +828,7 @@ Usage:
   node scripts/install.mjs install claude --target <project-dir>
   node scripts/install.mjs config --archive-repo <path>
   node scripts/install.mjs archive --work <work-dir> [--archive-repo <path>] [--project <name>]
+  node scripts/install.mjs scan-secrets [--target <project-dir>]
 `);
     break;
 }

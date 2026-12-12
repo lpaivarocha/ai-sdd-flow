@@ -24,7 +24,7 @@ Garantir clareza absoluta sobre **O QUÊ** e **POR QUÊ** construir antes de des
 ### 2. Criar o Diretório do Work (Após Confirmação)
 Confirmada a abertura do novo work (ou quando solicitada explicitamente pelo usuário), gere o `Work ID` no formato `YYYYMMDD-slug-curto` usando a data real do sistema (ex.: `20261212-create-customer-screen`) e crie:
 - `.ai-works/<YYYYMMDD-slug>/spec.md`
-- `.ai-works/<YYYYMMDD-slug>/session.md` (iniciando a Sessão #1 com timestamp real `started_at` e `Current Phase: Spec`)
+- `.ai-works/<YYYYMMDD-slug>/session.md` (iniciando a Sessão #1 com timestamp real `started_at`, `Current Phase: Spec` e registrando no `## Interaction Log` o prompt inicial do usuário *verbatim*)
 - `.ai-works/<YYYYMMDD-slug>/scratch/`
 
 ### 3. Entrevista Estruturada (Em Blocos Curtos)
@@ -34,7 +34,7 @@ Faça perguntas objetivas (3 a 5 por rodada) cobrindo apenas o que ainda estiver
 3. **Business Rules e Edge Cases** (validações, estados vazios, erros, permissões).
 4. **Critérios de Sucesso / Testabilidade** (como saberemos que está pronto).
 
-Repita o ciclo de perguntas curtas somente até não restarem decisões bloqueantes.
+Repita o ciclo de perguntas curtas somente até não restarem decisões bloqueantes. A cada rodada (inclusive no `Intake Gate` e no checkpoint final), registre em `## Interaction Log` de `session.md`: prompt/resposta do usuário *verbatim* e questionamentos da IA em bullets objetivos (use `None` / `N/A` quando não houver pergunta pendente).
 
 ### 4. Redigir `spec.md`
 Preencha `.ai-works/<YYYYMMDD-slug>/spec.md` seguindo o template `spec.md` (em `sdlc-init/references/templates/spec.md` ou `core/templates/spec.md`), garantindo:

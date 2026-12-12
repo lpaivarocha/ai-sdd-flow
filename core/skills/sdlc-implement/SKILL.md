@@ -41,5 +41,6 @@ Para cada task pendente em `tasks.md`:
   - Encontrar contradição real nos requisitos.
 
 ### 4. Higiene de Sessão Durante a Execução
-- A cada bloco relevante (ou se a conversa ficar longa), atualize o `Resume Pointer` de `session.md` para garantir retomada limpa caso a sessão seja interrompida.
+- A cada bloco relevante (ou se a conversa ficar longa), atualize o `Resume Pointer` de `session.md` (mantendo o cabeçalho operacional `<= 55` linhas) para garantir retomada limpa caso a sessão seja interrompida.
+- Sempre que pausar para consultar o usuário (*blocker*, `Scope Drift`, contradição) ou receber uma nova instrução durante a execução, anexe em `## Interaction Log` de `session.md` o questionamento objetivo da IA e o prompt/resposta *verbatim* do usuário.
 - Ao concluir todas as tasks de código, avance automaticamente para **`sdlc-verify`**.
