@@ -13,9 +13,11 @@ Antes de alterar qualquer código, classifique a demanda:
 - **SDD Full:** features novas, mudanças de arquitetura, fluxos complexos ou impacto em múltiplos módulos.
   - Fluxo obrigatório: `sdlc-init` (se necessário) → `sdlc-spec` → `sdlc-plan` → **Approval Gate** → `sdlc-implement` → `sdlc-verify` → `sdlc-ship`.
 
-## 3. Detecção e Bootstrap de Projeto
-Ao iniciar uma demanda **SDD Full** em um repositório que ainda não possui `docs/project/codebase-map.md` nem `.ai-works/`:
-- **Não crie arquivos silenciosamente.** Informe o usuário e pergunte se deseja executar a skill `sdlc-init` para preparar a estrutura SDD do projeto.
+## 3. Detecção, Proposta de Work e Bootstrap
+Ao receber um prompt espontâneo classificado como **SDD Full** (em que o usuário não pediu explicitamente para iniciar `sdlc-spec` / novo work):
+- **Nunca crie arquivos em `.ai-works/` silenciosamente.**
+- **Se o repositório ainda não possui `docs/project/codebase-map.md` nem `.ai-works/`:** informe a classificação `SDD Full` e pergunte se deseja executar `sdlc-init` para preparar a estrutura SDD (ou seguir em `Fast-Track`).
+- **Se o repositório já possui `.ai-works/`:** cheque rapidamente se há works `Active` ou `Paused` em `.ai-works/*/session.md` e **proponha em 2–3 linhas** abrir o novo work (`<YYYYMMDD-slug>`), perguntando se deseja: (1) iniciar `sdlc-spec`, (2) vincular/retomar um work aberto via `sdlc-session`, ou (3) tratar como `Fast-Track`.
 
 ## 4. Separação de Modos e Approval Gate
 - **Discovery / Conception Mode (`sdlc-spec`, `sdlc-plan`):**

@@ -15,12 +15,14 @@ Garantir clareza absoluta sobre **O QUÊ** e **POR QUÊ** construir antes de des
 
 ## Passo a Passo
 
-### 1. Contextualização Econômica
+### 1. Contextualização Econômica e Intake Gate
 - Leia `docs/project/codebase-map.md` e `docs/project/overview.md` (se existirem).
+- Verifique rapidamente `.ai-works/*/session.md` para identificar se há algum work com `Status: Active` ou `Paused`.
+- **Confirmação de Abertura (`Intake Gate`):** se o usuário enviou um prompt espontâneo (sem pedir explicitamente um novo work / `sdlc-spec`), **não crie a pasta em `.ai-works/` ainda**. Proponha o `Work ID` (`<YYYYMMDD-slug>`), cite eventual work `Active`/`Paused` encontrado e confirme se deseja: (1) iniciar este novo work via `sdlc-spec`, (2) retomar/vincular ao work aberto (`sdlc-session`), ou (3) seguir em `Fast-Track`.
 - Se precisar verificar detalhes no código existente, delegue uma consulta pontual ao agent **`explorer`** (`model_tier: fast`) em vez de ler dezenas de arquivos no contexto principal.
 
-### 2. Criar o Diretório do Work
-Gere o `Work ID` no formato `YYYYMMDD-slug-curto` usando a data real do sistema (ex.: `20261212-create-customer-screen`) e crie:
+### 2. Criar o Diretório do Work (Após Confirmação)
+Confirmada a abertura do novo work (ou quando solicitada explicitamente pelo usuário), gere o `Work ID` no formato `YYYYMMDD-slug-curto` usando a data real do sistema (ex.: `20261212-create-customer-screen`) e crie:
 - `.ai-works/<YYYYMMDD-slug>/spec.md`
 - `.ai-works/<YYYYMMDD-slug>/session.md` (iniciando a Sessão #1 com timestamp real `started_at` e `Current Phase: Spec`)
 - `.ai-works/<YYYYMMDD-slug>/scratch/`
