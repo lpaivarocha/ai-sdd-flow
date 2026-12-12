@@ -43,4 +43,5 @@ Ao receber um prompt espontâneo classificado como **SDD Full** (em que o usuár
 ## 7. Higiene de Repositório e Segurança
 - Nunca versione `.ai-works/` no Git do projeto (deve permanecer no `.gitignore`).
 - Mantenha `docs/project/codebase-map.md` abaixo de **150 linhas**.
+- **Branch & PR Workflow:** nunca faça commit nem push direto em `main`/`master` (única exceção: 1º commit inicial em repositório vazio sem commits). Antes de alterar código, se estiver em `main`/`master`, crie automaticamente `feature/<slug>` (para features/melhorias) ou `hotfix/<slug>` (para bugfixes) e integre na `main` via Pull Request.
 - **Mandatory Pre-Commit Secret Scan:** ao encerrar um work ou antes de qualquer commit (`sdlc-ship`), verifique obrigatoriamente todos os arquivos candidatos a commit (`staged`, `modified` e `untracked`) contra vazamento de secrets, senhas, API keys/tokens, chaves privadas ou `.env`. Caso encontre qualquer ocorrência, **pare**, informe os achados mascarados ao usuário e aguarde sua decisão.
