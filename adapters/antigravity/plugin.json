@@ -1,0 +1,13 @@
+{
+  "name": "ai-sdlc-kit",
+  "displayName": "AI SDLC Kit",
+  "description": "Spec-Driven Development (SDD) workflow with interactive conception, Approval Gate, AI-TDD, Scope Guard, Model Tiering, and cross-session continuity.",
+  "version": "1.0.0",
+  "author": "lpaivarocha",
+  "repository": "https://github.com/lpaivarocha/ai-sdlc-kit",
+  "suggestedPrompts": [
+    "Inicialize este projeto com a estrutura SDD do ai-sdlc-kit",
+    "Inicie a concepcao (sdlc-spec) de uma nova feature em modo interativo",
+    "Retome o work mais recente em .ai-works/ usando sdlc-session"
+  ]
+}

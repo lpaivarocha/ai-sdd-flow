@@ -1,0 +1,485 @@
+#!/usr/bin/env node
+/**
+ * ai-sdlc-kit CLI (Zero-Dependency Node.js ESM)
+ *
+ * Commands:
+ *   node scripts/install.mjs doctor
+ *   node scripts/install.mjs build
+ *   node scripts/install.mjs install antigravity [--global | --target <project-dir>]
+ *   node scripts/install.mjs install copilot --target <project-dir>
+ *   node scripts/install.mjs install claude --target <project-dir>
+ *   node scripts/install.mjs config --archive-repo <path>
+ *   node scripts/install.mjs archive --work <work-dir> [--archive-repo <path>] [--project <name>]
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, "..");
+const CORE_DIR = path.join(ROOT, "core");
+const ADAPTERS_DIR = path.join(ROOT, "adapters");
+const DIST_DIR = path.join(ROOT, "dist");
+const USER_CONFIG_PATH = path.join(os.homedir(), ".ai-sdlc-kit.json");
+
+function parseArgs(argv) {
+  const positional = [];
+  const flags = {};
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (token.startsWith("--")) {
+      const key = token.slice(2);
+      const next = argv[i + 1];
+      if (!next || next.startsWith("--")) {
+        flags[key] = true;
+      } else {
+        flags[key] = next;
+        i++;
+      }
+    } else {
+      positional.push(token);
+    }
+  }
+  return { positional, flags };
+}
+
+function ensureDir(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true });
+}
+
+function copyDirRecursive(src, dest) {
+  ensureDir(dest);
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDirRecursive(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+function readJson(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, "utf8"));
+}
+
+function readUserConfig() {
+  if (!fs.existsSync(USER_CONFIG_PATH)) return {};
+  try {
+    return readJson(USER_CONFIG_PATH);
+  } catch {
+    return {};
+  }
+}
+
+function writeUserConfig(data) {
+  const merged = { ...readUserConfig(), ...data };
+  fs.writeFileSync(USER_CONFIG_PATH, JSON.stringify(merged, null, 2) + "\n", "utf8");
+  return merged;
+}
+
+function parseFrontmatter(markdown) {
+  const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!match) return { raw: "", meta: {}, body: markdown };
+  const raw = match[1];
+  const body = match[2];
+  const meta = {};
+  const lines = raw.split(/\r?\n/);
+  let currentKey = null;
+  for (const line of lines) {
+    const keyMatch = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+    if (keyMatch) {
+      currentKey = keyMatch[1];
+      const val = keyMatch[2].trim();
+      meta[currentKey] = val === ">-" || val === "|" ? "" : val;
+    } else if (currentKey && /^\s+/.test(line)) {
+      meta[currentKey] = (meta[currentKey] ? meta[currentKey] + " " : "") + line.trim();
+    }
+  }
+  return { raw, meta, body };
+}
+
+function renderAgentForPlatform(agentMarkdown, platform, modelMap) {
+  const { meta, body } = parseFrontmatter(agentMarkdown);
+  const tier = meta.model_tier || "balanced";
+  const mappedModel = modelMap[tier] || modelMap.balanced || "";
+  const description = (meta.description || "").replace(/"/g, '\\"');
+
+  if (platform === "antigravity") {
+    return [
+      "---",
+      `name: ${meta.name}`,
+      `description: "${description}"`,
+      `model: ${mappedModel}`,
+      "---",
+      "",
+      body.trimStart(),
+    ].join("\n");
+  }
+
+  if (platform === "copilot") {
+    return [
+      "---",
+      `name: ${meta.name}`,
+      `description: "${description}"`,
+      "---",
+      "",
+      `> Recommended model tier: \`${tier}\` (${mappedModel})`,
+      "",
+      body.trimStart(),
+    ].join("\n");
+  }
+
+  if (platform === "claude-code") {
+    return [
+      "---",
+      `name: ${meta.name}`,
+      `description: "${description}"`,
+      `model: ${mappedModel}`,
+      "---",
+      "",
+      body.trimStart(),
+    ].join("\n");
+  }
+
+  return agentMarkdown;
+}
+
+function buildAntigravity() {
+  const out = path.join(DIST_DIR, "antigravity");
+  fs.rmSync(out, { recursive: true, force: true });
+  ensureDir(out);
+
+  const adapterDir = path.join(ADAPTERS_DIR, "antigravity");
+  const modelMap = readJson(path.join(adapterDir, "model-map.json"));
+
+  fs.copyFileSync(path.join(adapterDir, "plugin.json"), path.join(out, "plugin.json"));
+  if (fs.existsSync(path.join(ROOT, "README.md"))) {
+    fs.copyFileSync(path.join(ROOT, "README.md"), path.join(out, "README.md"));
+  }
+
+  ensureDir(path.join(out, "rules"));
+  fs.copyFileSync(path.join(CORE_DIR, "AGENTS.md"), path.join(out, "rules", "AGENTS.md"));
+
+  copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(out, "skills"));
+  copyDirRecursive(
+    path.join(CORE_DIR, "templates"),
+    path.join(out, "skills", "sdlc-init", "references", "templates")
+  );
+  copyDirRecursive(path.join(CORE_DIR, "templates"), path.join(out, "templates"));
+
+  const agentsOut = path.join(out, "agents");
+  ensureDir(agentsOut);
+  for (const file of fs.readdirSync(path.join(CORE_DIR, "agents"))) {
+    if (!file.endsWith(".md")) continue;
+    const raw = fs.readFileSync(path.join(CORE_DIR, "agents", file), "utf8");
+    const compiled = renderAgentForPlatform(raw, "antigravity", modelMap);
+    fs.writeFileSync(path.join(agentsOut, file), compiled, "utf8");
+  }
+
+  return out;
+}
+
+function buildCopilot() {
+  const out = path.join(DIST_DIR, "copilot");
+  fs.rmSync(out, { recursive: true, force: true });
+  const ghDir = path.join(out, ".github");
+  ensureDir(ghDir);
+
+  const adapterDir = path.join(ADAPTERS_DIR, "copilot");
+  const modelMap = readJson(path.join(adapterDir, "model-map.json"));
+  const header = fs.readFileSync(path.join(adapterDir, "header.md"), "utf8");
+  const coreRules = fs.readFileSync(path.join(CORE_DIR, "AGENTS.md"), "utf8");
+
+  fs.writeFileSync(path.join(ghDir, "copilot-instructions.md"), header + coreRules, "utf8");
+
+  copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(ghDir, "skills"));
+  copyDirRecursive(
+    path.join(CORE_DIR, "templates"),
+    path.join(ghDir, "skills", "sdlc-init", "references", "templates")
+  );
+
+  const agentsOut = path.join(ghDir, "agents");
+  ensureDir(agentsOut);
+  for (const file of fs.readdirSync(path.join(CORE_DIR, "agents"))) {
+    if (!file.endsWith(".md")) continue;
+    const raw = fs.readFileSync(path.join(CORE_DIR, "agents", file), "utf8");
+    const compiled = renderAgentForPlatform(raw, "copilot", modelMap);
+    const targetName = file.replace(/\.md$/, ".agent.md");
+    fs.writeFileSync(path.join(agentsOut, targetName), compiled, "utf8");
+  }
+
+  return out;
+}
+
+function buildClaudeCode() {
+  const out = path.join(DIST_DIR, "claude-code");
+  fs.rmSync(out, { recursive: true, force: true });
+  ensureDir(path.join(out, ".claude-plugin"));
+  ensureDir(path.join(out, ".claude"));
+
+  const adapterDir = path.join(ADAPTERS_DIR, "claude-code");
+  const modelMap = readJson(path.join(adapterDir, "model-map.json"));
+
+  fs.copyFileSync(
+    path.join(adapterDir, "plugin.json"),
+    path.join(out, ".claude-plugin", "plugin.json")
+  );
+  fs.copyFileSync(
+    path.join(adapterDir, "CLAUDE.md.tmpl"),
+    path.join(out, "CLAUDE.md")
+  );
+  fs.copyFileSync(path.join(CORE_DIR, "AGENTS.md"), path.join(out, ".claude", "AGENTS.md"));
+
+  copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(out, ".claude", "skills"));
+  copyDirRecursive(
+    path.join(CORE_DIR, "templates"),
+    path.join(out, ".claude", "skills", "sdlc-init", "references", "templates")
+  );
+
+  const agentsOut = path.join(out, ".claude", "agents");
+  ensureDir(agentsOut);
+  for (const file of fs.readdirSync(path.join(CORE_DIR, "agents"))) {
+    if (!file.endsWith(".md")) continue;
+    const raw = fs.readFileSync(path.join(CORE_DIR, "agents", file), "utf8");
+    const compiled = renderAgentForPlatform(raw, "claude-code", modelMap);
+    fs.writeFileSync(path.join(agentsOut, file), compiled, "utf8");
+  }
+
+  return out;
+}
+
+function checkCmd(cmd) {
+  try {
+    return execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function runDoctor() {
+  console.log("=== ai-sdlc-kit doctor ===\n");
+  let issues = 0;
+
+  const nodeMajor = Number(process.versions.node.split(".")[0]);
+  if (nodeMajor >= 18) {
+    console.log(`[OK] Node.js v${process.versions.node}`);
+  } else {
+    console.log(`[ERROR] Node.js >= 18 required (found v${process.versions.node})`);
+    issues++;
+  }
+
+  const gitVer = checkCmd("git --version");
+  if (gitVer) {
+    console.log(`[OK] ${gitVer}`);
+  } else {
+    console.log("[ERROR] Git not found on PATH");
+    issues++;
+  }
+
+  const agentsPath = path.join(CORE_DIR, "AGENTS.md");
+  if (fs.existsSync(agentsPath)) {
+    const lines = fs.readFileSync(agentsPath, "utf8").split(/\r?\n/).length;
+    const status = lines <= 120 ? "OK" : "WARN";
+    console.log(`[${status}] core/AGENTS.md (${lines} lines; budget <= 120 lines)`);
+  } else {
+    console.log("[ERROR] core/AGENTS.md missing");
+    issues++;
+  }
+
+  const skillsDir = path.join(CORE_DIR, "skills");
+  const skillNames = fs.readdirSync(skillsDir).filter((d) =>
+    fs.statSync(path.join(skillsDir, d)).isDirectory()
+  );
+  let validSkills = 0;
+  for (const s of skillNames) {
+    const mdPath = path.join(skillsDir, s, "SKILL.md");
+    if (!fs.existsSync(mdPath)) {
+      console.log(`[ERROR] Missing SKILL.md in core/skills/${s}`);
+      issues++;
+      continue;
+    }
+    const { meta } = parseFrontmatter(fs.readFileSync(mdPath, "utf8"));
+    if (!meta.name || !meta.description) {
+      console.log(`[ERROR] Invalid frontmatter in core/skills/${s}/SKILL.md`);
+      issues++;
+    } else {
+      validSkills++;
+    }
+  }
+  console.log(`[OK] Skills validated: ${validSkills}/${skillNames.length}`);
+
+  const agentsDir = path.join(CORE_DIR, "agents");
+  const agentFiles = fs.readdirSync(agentsDir).filter((f) => f.endsWith(".md"));
+  let validAgents = 0;
+  for (const f of agentFiles) {
+    const { meta } = parseFrontmatter(fs.readFileSync(path.join(agentsDir, f), "utf8"));
+    if (!meta.name || !meta.description || !meta.model_tier) {
+      console.log(`[ERROR] Invalid frontmatter in core/agents/${f}`);
+      issues++;
+    } else {
+      validAgents++;
+    }
+  }
+  console.log(`[OK] Agents validated: ${validAgents}/${agentFiles.length}`);
+
+  const agyGlobalPluginDir = path.join(os.homedir(), ".gemini", "config", "plugins", "ai-sdlc-kit");
+  console.log(
+    `[INFO] Antigravity global plugin path: ${agyGlobalPluginDir} (${
+      fs.existsSync(agyGlobalPluginDir) ? "installed" : "not installed yet"
+    })`
+  );
+
+  const userCfg = readUserConfig();
+  console.log(
+    `[INFO] User config (${USER_CONFIG_PATH}): archiveRepo=${userCfg.archiveRepo || "(not set)"}`
+  );
+
+  console.log(`\nDoctor finished with ${issues} error(s).`);
+  process.exit(issues > 0 ? 1 : 0);
+}
+
+function runBuild() {
+  const agy = buildAntigravity();
+  const copilot = buildCopilot();
+  const claude = buildClaudeCode();
+  console.log("[OK] Built adapters:");
+  console.log(`  - Antigravity: ${agy}`);
+  console.log(`  - Copilot:     ${copilot}`);
+  console.log(`  - Claude Code: ${claude}`);
+}
+
+function runInstall(platform, flags) {
+  if (!platform) {
+    console.error("Usage: node scripts/install.mjs install <antigravity|copilot|claude> [--global | --target <dir>]");
+    process.exit(1);
+  }
+
+  if (platform === "antigravity") {
+    const built = buildAntigravity();
+    let dest;
+    if (flags.target) {
+      dest = path.resolve(String(flags.target), ".agents", "plugins", "ai-sdlc-kit");
+    } else {
+      dest = path.join(os.homedir(), ".gemini", "config", "plugins", "ai-sdlc-kit");
+    }
+    fs.rmSync(dest, { recursive: true, force: true });
+    copyDirRecursive(built, dest);
+    writeUserConfig({ kitRoot: ROOT });
+    console.log(`[OK] Installed Antigravity plugin to: ${dest}`);
+    console.log("     The plugin loads automatically in Antigravity on the next turn.");
+    return;
+  }
+
+  if (platform === "copilot") {
+    if (!flags.target) {
+      console.error("Copilot adapter requires --target <project-dir>");
+      process.exit(1);
+    }
+    const built = buildCopilot();
+    const targetDir = path.resolve(String(flags.target));
+    copyDirRecursive(path.join(built, ".github"), path.join(targetDir, ".github"));
+    writeUserConfig({ kitRoot: ROOT });
+    console.log(`[OK] Installed GitHub Copilot adapter into: ${path.join(targetDir, ".github")}`);
+    return;
+  }
+
+  if (platform === "claude" || platform === "claude-code") {
+    if (!flags.target) {
+      console.error("Claude Code adapter requires --target <project-dir>");
+      process.exit(1);
+    }
+    const built = buildClaudeCode();
+    const targetDir = path.resolve(String(flags.target));
+    copyDirRecursive(path.join(built, ".claude-plugin"), path.join(targetDir, ".claude-plugin"));
+    copyDirRecursive(path.join(built, ".claude"), path.join(targetDir, ".claude"));
+    const claudeMdDest = path.join(targetDir, "CLAUDE.md");
+    if (!fs.existsSync(claudeMdDest)) {
+      fs.copyFileSync(path.join(built, "CLAUDE.md"), claudeMdDest);
+      console.log(`[OK] Created CLAUDE.md in: ${targetDir}`);
+    } else {
+      console.log(`[INFO] Preserved existing CLAUDE.md in: ${targetDir}`);
+    }
+    writeUserConfig({ kitRoot: ROOT });
+    console.log(`[OK] Installed minimal Claude Code adapter into: ${targetDir}`);
+    return;
+  }
+
+  console.error(`Unknown platform "${platform}". Supported: antigravity, copilot, claude`);
+  process.exit(1);
+}
+
+function runConfig(flags) {
+  const updates = { kitRoot: ROOT };
+  if (flags["archive-repo"]) {
+    updates.archiveRepo = path.resolve(String(flags["archive-repo"]));
+  }
+  const saved = writeUserConfig(updates);
+  console.log(`[OK] Saved user config to ${USER_CONFIG_PATH}:`);
+  console.log(JSON.stringify(saved, null, 2));
+}
+
+function runArchive(flags) {
+  const userCfg = readUserConfig();
+  const workDir = flags.work ? path.resolve(String(flags.work)) : null;
+  const archiveRepo = flags["archive-repo"]
+    ? path.resolve(String(flags["archive-repo"]))
+    : userCfg.archiveRepo;
+
+  if (!workDir || !fs.existsSync(workDir)) {
+    console.error("Valid --work <path-to-work-dir> is required.");
+    process.exit(1);
+  }
+  if (!archiveRepo) {
+    console.error("Provide --archive-repo <path> or run: node scripts/install.mjs config --archive-repo <path>");
+    process.exit(1);
+  }
+
+  const workId = path.basename(workDir);
+  const projectName = flags.project
+    ? String(flags.project)
+    : path.basename(path.resolve(workDir, "..", ".."));
+  const dest = path.join(archiveRepo, projectName, workId);
+
+  copyDirRecursive(workDir, dest);
+  console.log(`[OK] Archived work "${workId}" to: ${dest}`);
+}
+
+const { positional, flags } = parseArgs(process.argv.slice(2));
+const [command, sub] = positional;
+
+switch (command) {
+  case "doctor":
+    runDoctor();
+    break;
+  case "build":
+    runBuild();
+    break;
+  case "install":
+    runInstall(sub, flags);
+    break;
+  case "config":
+    runConfig(flags);
+    break;
+  case "archive":
+    runArchive(flags);
+    break;
+  default:
+    console.log(`ai-sdlc-kit CLI
+
+Usage:
+  node scripts/install.mjs doctor
+  node scripts/install.mjs build
+  node scripts/install.mjs install antigravity [--global | --target <project-dir>]
+  node scripts/install.mjs install copilot --target <project-dir>
+  node scripts/install.mjs install claude --target <project-dir>
+  node scripts/install.mjs config --archive-repo <path>
+  node scripts/install.mjs archive --work <work-dir> [--archive-repo <path>] [--project <name>]
+`);
+    break;
+}

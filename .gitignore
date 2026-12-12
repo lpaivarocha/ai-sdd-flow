@@ -1,0 +1,11 @@
+# Generated build outputs
+dist/
+node_modules/
+
+# Local AI works and scratch files
+.ai-works/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
