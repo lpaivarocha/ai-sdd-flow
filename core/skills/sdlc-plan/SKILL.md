@@ -11,6 +11,7 @@ Traduzir os requisitos em um `plan.md` unificado (com `Target Files`, estratégi
 
 ## Regras Rígidas deste Modo
 - **Proibido alterar código de produção** durante `sdlc-plan`.
+- **Native Tools First (Baixo Atrito):** durante o modo `Discovery / Plan`, priorize ferramentas nativas de leitura/busca de arquivos da IDE e evite comandos de terminal/Git desnecessários (`date`, `cat`, `grep`, `git status`/`git branch`) antes do `Approval Gate`.
 - **Approval Gate Obrigatório:** nunca iniciar `sdlc-implement` sem aprovação explícita do usuário após apresentar `plan.md`.
 
 ## Passo a Passo
@@ -34,5 +35,7 @@ Crie `.ai-works/<work>/plan.md` contendo:
 ### 3. Atualizar `session.md` e Acionar o Approval Gate
 - Atualize `.ai-works/<work>/session.md` para `Current Phase: Approval Gate`.
 - Apresente um resumo conciso do plano (trilha, abordagem, `Target Files`, estratégia AI-TDD, riscos e tasks) com links para `plan.md` (e `spec.md`, se `SDD Full`).
-- **PARE** e pergunte explicitamente: *"Plano pronto. Aprova o início da execução autônoma (`sdlc-implement`)?"*
-- Só após o "sim" do usuário aplique **Milestone Flush** no `## Interaction Log` (gravando em lote dúvidas/ajustes de revisão e a resposta *verbatim* de aprovação), marque `Approval Status: Approved` (com timestamp) e avance para `sdlc-implement`.
+- **PARE** e pergunte explicitamente ao usuário, além da aprovação do plano, qual **`Execution Mode`** deseja usar na execução:
+  - **`Autonomous` (Recomendado / Baixo Atrito):** executa o plano aprovado com autonomia e comandos simples *Always-Allow Friendly*, interrompendo só em *blocker* real ou `Scope Drift`.
+  - **`Supervised` (Passo a Passo):** confirma com o usuário antes de etapas sensíveis (criação de branch, comandos externos ou transição entre blocos de tasks).
+- Só após o "sim" do usuário registre o `Execution Mode` escolhido e `Approval Status: Approved` (com timestamp) no `plan.md`, aplique **Milestone Flush** no `## Interaction Log` e avance para `sdlc-implement`.

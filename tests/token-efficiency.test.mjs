@@ -127,7 +127,7 @@ describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Trac
     }
   });
 
-  it("AC-05: README, codebase-map.md, and plugin manifests (1.4.0) reflect SDD Light and unified plan", () => {
+  it("AC-05: README, codebase-map.md, and plugin manifests (SemVer >= 1.4.0) reflect SDD Light and unified plan", () => {
     const readme = readText("README.md");
     assert.match(readme, /SDD Light/);
     assert.match(readme, /8 templates/);
@@ -141,8 +141,11 @@ describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Trac
 
     const agy = JSON.parse(readText("adapters/antigravity/plugin.json"));
     const claude = JSON.parse(readText("adapters/claude-code/plugin.json"));
-    assert.equal(agy.version, "1.4.0");
-    assert.equal(claude.version, "1.4.0");
+    const m = String(agy.version || "").match(/^(\d+)\.(\d+)\.(\d+)$/);
+    assert.ok(m, `Expected SemVer x.y.z, got "${agy.version}"`);
+    const [, major, minor] = m.map(Number);
+    assert.ok(major > 1 || (major === 1 && minor >= 4), `Expected version >= 1.4.0, got ${agy.version}`);
+    assert.equal(claude.version, agy.version);
   });
 
   it("AC-06: doctor, build, and multi-IDE dist propagation succeed without tasks.md", () => {
@@ -171,10 +174,11 @@ describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Trac
       false
     );
 
+    const srcAgy = JSON.parse(readText("adapters/antigravity/plugin.json"));
     const distAgy = JSON.parse(readText("dist/antigravity/plugin.json"));
     const distClaude = JSON.parse(readText("dist/claude-code/.claude-plugin/plugin.json"));
-    assert.equal(distAgy.version, "1.4.0");
-    assert.equal(distClaude.version, "1.4.0");
+    assert.equal(distAgy.version, srcAgy.version);
+    assert.equal(distClaude.version, srcAgy.version);
   });
 
   it("AC-07: session.md template (< 55 lines header) and sdlc-session track Orchestrator & Subagents models", () => {

@@ -11,9 +11,9 @@ Executar a checklist `## Tasks` do `plan.md` aprovado com máxima autonomia, qua
 
 ## Pré-Condição Obrigatória (Gate Check)
 Antes de alterar qualquer arquivo:
-1. Leia `.ai-works/<work>/plan.md` e verifique `Approval Status: Approved`.
+1. Leia `.ai-works/<work>/plan.md` e verifique `Approval Status: Approved` e `Execution Mode` (`Autonomous` ou `Supervised`; se ausente ou `Pending`, assuma `Supervised` por segurança).
 2. **Se NÃO estiver aprovado**, pare imediatamente e retorne ao **Approval Gate** de `sdlc-plan`.
-3. **Proteção de Branch (`main`/`master`):** se o repositório Git já possui commits e a branch atual for `main` ou `master`, crie/troque automaticamente para `feature/<slug>` (usando o `<slug>` do work) antes de alterar qualquer arquivo (código ou testes). Se já estiver em uma branch `feature/*` ou `hotfix/*` dedicada, reutilize-a.
+3. **Proteção de Branch (`main`/`master`):** se o repositório Git já possui commits e a branch atual for `main` ou `master`, crie/troque automaticamente para `feature/<slug>` (em `Autonomous`, ou mediante confirmação breve em `Supervised`) usando o `<slug>` do work antes de alterar qualquer arquivo (código ou testes). Se já estiver em uma branch `feature/*` ou `hotfix/*` dedicada, reutilize-a.
 
 ## Passo a Passo
 
@@ -31,15 +31,14 @@ Para cada task pendente em `## Tasks` de `plan.md`:
    - Implemente o código mínimo, limpo e idiomaticamente consistente com o projeto, respeitando os `Target Files`.
    - Mantenha código, variáveis e identificadores em **Inglês**.
 3. **Verify with Real Evidence (`Refactor & Check`):**
-   - Rode o **Scoped Test Command** filtrando saída excessiva de terminal (evite despejar logs longos no contexto).
+   - Rode o **Scoped Test Command** usando flags nativas do runner para manter a saída concisa (evite despejar logs longos no contexto).
    - Só marque `- [x]` na checklist de `plan.md` após evidência real de passagem.
 
-### 3. Disciplina de Escopo e Autonomia
-- **Não interrompa o usuário** para perguntas triviais já cobertas pelo `plan.md` / `spec.md`.
-- **PARE e consulte o usuário imediatamente** apenas se:
-  - Descobrir um *blocker* técnico real (dependência ausente, credencial, bug externo).
-  - Precisar alterar arquivos/comportamentos fora dos `Target Files` ou que conflitem com `Out of Scope` (`Scope Drift`).
-  - Encontrar contradição real nos requisitos.
+### 3. Disciplina de Escopo, `Execution Mode` e Comandos *Always-Allow Friendly*
+- **Respeite o `Execution Mode` gravado em `plan.md`:**
+  - **`Autonomous`:** não interrompa o usuário para passos já cobertos por `plan.md`/`spec.md`; **PARE** apenas por *blocker* técnico real, necessidade de alterar fora dos `Target Files` (`Scope Drift`) ou contradição nos requisitos.
+  - **`Supervised`:** confirme brevemente com o usuário antes de etapas sensíveis (criação de branch, comandos externos ou início de um novo bloco de tasks).
+- **Comandos *Always-Allow Friendly*:** sempre que precisar do terminal, execute **1 comando simples e direto por chamada** (ex.: `git status --short`, `git diff --stat`, `node --test`) sem encadear com `;`/`&&`, pipes (`|`), redirecionamentos, subshells (`$()`) ou variáveis inline, permitindo que a IDE reaproveite aprovações por prefixo.
 
 ### 4. Higiene de Sessão Durante a Execução (`Milestone Flush`)
 - Evite editar `session.md` a cada passo trivial. Aplique **Milestone Flush** (gravando em lote no `## Interaction Log` e atualizando `Resume Pointer <= 55 linhas`) apenas quando pausar por *blocker* / consulta de `Scope Drift` / nova instrução do usuário ou em um `checkpoint`.

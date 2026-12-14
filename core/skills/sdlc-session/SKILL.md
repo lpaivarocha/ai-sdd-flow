@@ -16,7 +16,7 @@ Para não gastar tool calls editando `session.md` a cada pergunta curta, anexe i
 
 ### Modo 1: `checkpoint` / `pause` (Salvar Estado Atual)
 Use ao encerrar o expediente, trocar de IDE ou quando o histórico do chat ficar longo:
-1. Obtenha o timestamp real do sistema (`date` / `Get-Date`).
+1. Use o timestamp atual já disponível no contexto da IDE (recorra a `date` / `Get-Date` no terminal apenas se o contexto não informar data/hora).
 2. Feche a linha ativa em `Session History` preenchendo `Ended At`, `Effort (min)`, `Orchestrator (Platform / Model)`, `Subagents & Models` acionados (ex.: `explorer (fast), reviewer (reasoning)` ou `None`) e um resumo de 1 linha.
 3. Atualize o **`Resume Pointer`** mantendo todo o cabeçalho operacional (acima de `---` / `## Interaction Log`) em **<= 55 linhas** (`Last Completed`, `Next Immediate Action`, `Active Blockers`, `Key Decisions & Rejected Hypotheses`).
 4. Execute **Milestone Flush** em **`## Interaction Log`** (rodapé *append-only*) com quaisquer prompts/respostas *verbatim* e questionamentos objetivos ainda pendentes.
@@ -31,12 +31,12 @@ Use quando o usuário pedir para continuar um work existente:
    - As **linhas 1–55** (cabeçalho operacional) de `.ai-works/<work>/session.md` — expanda apenas até alcançar o separador `## Interaction Log` se necessário, e consulte o `Interaction Log` **somente sob demanda** para auditar uma decisão específica
    - `.ai-works/<work>/plan.md` (que já inclui `## Tasks`)
    *(Leia `spec.md` apenas se existir e for necessário para a fase atual.)*
-3. Capture o timestamp real do sistema, adicione nova linha em `Session History` (`Started At`, `Orchestrator (Platform / Model)`, `Subagents & Models`) e mude `Status: Active`.
+3. Use o timestamp atual do contexto da IDE (ou `date`/`Get-Date` apenas se indisponível), adicione nova linha em `Session History` (`Started At`, `Orchestrator (Platform / Model)`, `Subagents & Models`) e mude `Status: Active`.
 4. Apresente um resumo de 3–5 linhas confirmando onde parou e qual o próximo passo imediato, e continue da fase correspondente.
 
 ### Modo 3: `close` (Fechar Sessão e Encerrar Work)
 Use ao concluir a entrega (`sdlc-ship`) ou encerrar um work:
-1. Capture o timestamp real de encerramento e feche a linha ativa de `Session History` (incluindo `Orchestrator (Platform / Model)` e `Subagents & Models`).
+1. Use o timestamp atual do contexto da IDE (ou `date`/`Get-Date` apenas se indisponível) e feche a linha ativa de `Session History` (incluindo `Orchestrator (Platform / Model)` e `Subagents & Models`).
 2. Calcule **`Total Real Effort (effort_minutes)`** somando todos os blocos de `Session History`.
 3. Preencha **`Estimated Tokens (tokens_estimated)`** (explicitamente marcado como estimativa heurística), deixe **`Actual Tokens (tokens_actual, opcional)`** pronto e consolide **`Models Used (Orchestrator & Subagents)`** listando todos os modelos utilizados pelo orquestrador e pelos subagents no work.
 4. Aplique **Milestone Flush** final no **`## Interaction Log`** (incluindo eventuais alertas de `scan-secrets` / decisões de `Verify` e `Ship`), e atualize `Status: Closed` e `Current Phase: Done` em `session.md` (e `Status: Completed` em `spec.md`, se existir).

@@ -60,3 +60,4 @@ node scripts/install.mjs install antigravity --global
 - [ ] `plugin.json`, `rules/AGENTS.md`, `skills/` (9 skills) e `agents/` (4 agents) presentes no destino.
 - [ ] Preferência de `archiveRepo` salva (se configurada).
 - [ ] Informe ao usuário que, no Antigravity, o plugin carrega automaticamente a partir do próximo turno (e como aplicar nos projetos Copilot/Claude).
+- [ ] **Dica opcional de Baixo Atrito (`Command Allowlist`):** sugira ao usuário liberar na *Allowlist* da IDE apenas prefixos seguros de leitura/validação (`git status`, `git diff`, `git log`, `git branch --show-current`, `node --test`, `node scripts/install.mjs doctor`, `node scripts/install.mjs scan-secrets`) e bloquear destrutivos na *Denylist* (`git push --force`, `git push -f`, `git reset --hard`) para reduzir prompts de permissão no modo `Autonomous`.

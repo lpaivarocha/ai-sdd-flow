@@ -3,6 +3,7 @@
 - **Work ID:** `<YYYYMMDD-slug>`
 - **Track:** `SDD Light` | `SDD Full`
 - **Spec Reference:** `./spec.md` *(ou `Inline (SDD Light)`)*
+- **Execution Mode:** `Autonomous` | `Supervised`
 - **Approval Status:** `Pending Approval` | `Approved`
 - **Approved At:** `<YYYY-MM-DD HH:MM ou Pending>`
 
