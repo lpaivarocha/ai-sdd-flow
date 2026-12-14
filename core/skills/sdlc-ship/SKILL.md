@@ -13,7 +13,7 @@ Fechar o ciclo de entrega com documentação viva atualizada, PR/commit rastreá
 
 ### 1. Higiene de Git, Proteção de Branch e Varredura Forçada de Secrets (`Pre-Commit Security Gate`)
 Antes de preparar qualquer commit/PR ou encerrar o work:
-1. **Proteção de Branch (`main`/`master`):** se não houver repositório Git inicializado, pule esta etapa sem erro e avise brevemente. Caso contrário, confirme a branch ativa (`git branch --show-current`): se o repositório já possui commits e a branch atual for `main` ou `master`, **bloqueie** commit/push direto — crie/migre primeiro para `feature/<slug>` (features/melhorias) ou `hotfix/<slug>` (bugfixes) e direcione o envio via Pull Request para a branch principal (`main`/`master`).
+1. **Proteção de Branch (`<base-branch>`, `main`/`master`):** se não houver repositório Git inicializado, pule esta etapa sem erro e avise brevemente. Caso contrário, confirme a branch ativa (`git branch --show-current`) e a `Base Branch` em `plan.md` (padrão `main`/`master`): se o repositório já possui commits e a branch atual for `<base-branch>`, `main` ou `master`, **bloqueie** commit/push direto — crie/migre primeiro para `feature/<slug>` (features/melhorias) ou `hotfix/<slug>` (bugfixes) e direcione o envio via Pull Request para `<base-branch>`.
 2. Execute obrigatoriamente a varredura de secrets nos arquivos candidatos a commit (`staged`, `modified` e `untracked`) usando o scanner determinístico do kit (`kitRoot` de `~/.ai-sdlc-kit.json` ou o caminho local do kit):
    ```bash
    node <caminho-do-ai-sdlc-kit>/scripts/install.mjs scan-secrets --target .
@@ -29,15 +29,13 @@ Verifique se o work alterou módulos, entrypoints, stack ou comandos principais:
 - Se sim, atualize `docs/project/codebase-map.md` (mantendo **<= 150 linhas**) e `docs/project/architecture.md`.
 - Se um novo `ADR` foi criado em `docs/adr/`, confirme que está com `Status: Accepted`.
 
-### 3. Preparar Resumo de Entrega (Commit / Pull Request)
-Gere um resumo pronto para uso contendo:
-- **Conventional Commit suggestion** em Inglês (ex.: `feat(customer): add customer creation screen with validation`).
-- **PR Description** em Português com termos técnicos em Inglês:
-  - Resumo do problema e solução
-  - Tabela de `Acceptance Criteria` atendidos
-  - Evidências de verificação (testes, lint, build)
-  - Riscos ou notas de rollout (se houver)
-- *Importante:* só execute `git commit` ou `git push` se o usuário solicitar explicitamente.
+### 3. Entrega: Commit, Sync com `Base Branch`, Push e Criação do Pull Request
+Monte o **Conventional Commit** (Inglês) e a **PR Description** (PT-BR com termos técnicos em Inglês: resumo, `Acceptance Criteria`, evidências de verificação e riscos). Se o Passo 2 alterou docs, reexecute `scan-secrets` antes do commit. Siga o **`Execution Mode`** de `plan.md` (se ausente, assuma `Supervised`):
+- **`Autonomous`:** somente após `sdlc-verify` aprovado e `scan-secrets` com `0` achados, execute com comandos simples (1 comando direto por chamada):
+  1. `git add <arquivos-do-work>` + `git commit -m "<mensagem>"`.
+  2. Se não houver remote `origin`, encerre no commit local e informe o usuário. Havendo `origin`, rode `git fetch origin <base-branch>` e `git rev-list --count HEAD..origin/<base-branch>`: se estiver atrás (`> 0`), execute `git merge --no-edit origin/<base-branch>` (em caso de conflito, **PARE** imediatamente e informe o usuário; se integrar commits novos, reexecute os testes antes de subir).
+  3. Execute `git push -u origin <branch>` e crie o PR de forma não-interativa com **`gh pr create --base <base-branch> --title "<titulo>" --body-file <arquivo>`** (ou `--body "<resumo>"`), devolvendo o link do PR criado. *(Se `gh` não estiver instalado/autenticado, conclua o push e devolva o link direto de criação do PR.)*
+- **`Supervised`:** apresente o resumo de commit/PR e peça confirmação explícita antes de executar `git commit`, sync/merge, `git push` ou `gh pr create --base <base-branch>`.
 
 ### 4. Fechar Sessão e Work (`sdlc-session close`)
 Execute o **Modo 3 (`close`)** da skill `sdlc-session` para:
