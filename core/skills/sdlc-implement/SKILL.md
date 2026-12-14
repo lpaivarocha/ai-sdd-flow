@@ -13,7 +13,9 @@ Executar a checklist `## Tasks` do `plan.md` aprovado com máxima autonomia, qua
 Antes de alterar qualquer arquivo:
 1. Leia `.ai-works/<work>/plan.md` e verifique `Approval Status: Approved` e `Execution Mode` (`Autonomous` ou `Supervised`; se ausente ou `Pending`, assuma `Supervised` por segurança).
 2. **Se NÃO estiver aprovado**, pare imediatamente e retorne ao **Approval Gate** de `sdlc-plan`.
-3. **Proteção de Branch (`main`/`master`):** se o repositório Git já possui commits e a branch atual for `main` ou `master`, crie/troque automaticamente para `feature/<slug>` (em `Autonomous`, ou mediante confirmação breve em `Supervised`) usando o `<slug>` do work antes de alterar qualquer arquivo (código ou testes). Se já estiver em uma branch `feature/*` ou `hotfix/*` dedicada, reutilize-a.
+3. **Proteção de Branch (`main`/`master`) e Sincronização com `Base Branch`:** leia `Base Branch` em `plan.md` (padrão `main`, ou `master` se `main` não existir). Se o repositório Git já possui commits:
+   - Se já estiver em uma branch `feature/*` ou `hotfix/*` dedicada a **este** work, reutilize-a.
+   - Caso contrário (estando em `<base-branch>`, `main` ou `master`, ou em uma branch `feature/*` / `hotfix/*` antiga de **outro work** — nunca empilhe um work novo sobre outro!), confirme que o *working tree* está limpo (se houver alterações não commitadas, **PARE** e avise o usuário). Se a branch `feature/<slug>` (ou `hotfix/<slug>`) já existir localmente para este work, faça `git checkout <branch>`; senão execute `git fetch origin <base-branch>` e crie/troque automaticamente para `feature/<slug>` a partir de `origin/<base-branch>` via `git checkout --no-track -b feature/<slug> origin/<base-branch>` (fallback para `<base-branch>` local se não houver remote `origin`) — em `Autonomous`, ou mediante confirmação breve em `Supervised` — usando o `<slug>` do work antes de alterar qualquer arquivo (código ou testes).
 
 ## Passo a Passo
 
