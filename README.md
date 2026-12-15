@@ -1,7 +1,7 @@
-# AI SDLC Kit (`ai-sdlc-kit`)
+# AI SDD Flow (`ai-sdd-flow`)
 
 > **Chega de projetos guiados por prompts aleatórios.**  
-> O `ai-sdlc-kit` é um kit agnóstico de modelo e multi-plataforma de **AI-SDLC (AI-Driven Software Development Lifecycle)** baseado em **SDD (Spec-Driven Development)**, **AI-TDD**, **Scope Guard**, **Model Tiering** e **Session Continuity**.
+> O `ai-sdd-flow` é um plugin independente de modelo e multiplataforma para **SDD (Spec-Driven Development) com IA**, combinando **AI-TDD**, **Scope Guard**, **Model Tiering** e **Session Continuity**.
 
 ---
 
@@ -14,7 +14,7 @@ Trabalhar com agentes de IA no desenvolvimento de software costuma falhar por qu
 3. **Execução sem freios gera *Scope Drift*:** no modo autônomo, o agente começa a alterar arquivos não pedidos ou declara tarefas prontas sem evidência real de testes.
 4. **Acoplamento a uma única ferramenta:** suas regras, skills e agentes ficam presos ao formato de uma IDE específica.
 
-O **`ai-sdlc-kit`** resolve isso transformando seu jeito de trabalhar em um **contrato estruturado em arquivos simples (Markdown)** — dividido entre um **Core 100% portável** e **Adaptadores finos** para **Antigravity**, **GitHub Copilot** e **Claude Code**.
+O **`ai-sdd-flow`** resolve isso transformando seu jeito de trabalhar em um **contrato estruturado em arquivos simples (Markdown)** — dividido entre um **Core 100% portável** e **Adaptadores finos** para **Antigravity**, **GitHub Copilot** e **Claude Code**.
 
 ---
 
@@ -26,11 +26,11 @@ Padronizar o ciclo completo de engenharia assistida por IA para que qualquer dem
 
 ## 3. Ganhos Reais em Usá-lo
 
-| Ganho | Como o `ai-sdlc-kit` entrega na prática |
+| Ganho | Como o `ai-sdd-flow` entrega na prática |
 | :--- | :--- |
 | **Economia de Tokens** | `AGENTS.md` ultra-enxuto (< 120 linhas), *Progressive Disclosure* nas skills, `codebase-map.md` compacto (< 150 linhas), `Target Files` explícitos no plano, testes escopados e **Model Tiering** (`fast` para exploração/checagem de escopo, `reasoning` só onde precisa). |
 | **Continuidade Real de Sessão** | Cada trabalho gera um `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* no topo + `Interaction Log` *append-only* no rodapé com prompts/respostas literais do usuário e perguntas objetivas da IA). Na retomada (`resume`), o agente lê só o cabeçalho (`linhas 1–55`) para economizar tokens. |
-| **Autonomia com Controle** | **Modo Interativo** na concepção (`sdlc-spec` + `sdlc-plan`) → **Approval Gate** obrigatório → **Modo Autônomo** na execução (`sdlc-implement`) auditado por um **`scope-guard`** independente contra o `git diff`. |
+| **Autonomia com Controle** | **Modo Interativo** na concepção (`sdd-spec` + `sdd-plan`) → **Approval Gate** obrigatório → **Modo Autônomo** na execução (`sdd-implement`) auditado por um **`scope-guard`** independente contra o `git diff`. |
 | **Qualidade Testável (`AI-TDD`)** | Todo `Acceptance Criterion` nasce com estratégia de verificação. A IA segue **Test → Implement → Verify** e nunca marca uma task concluída sem evidência real de execução. |
 | **Zero Poluição e Proteção da `main`** | Documentação viva (`docs/project/`, `docs/adr/`) fica versionada; `.ai-works/` fica no `.gitignore` (com archive opcional). Nenhum commit vai direto para `main`/`master` — o agente cria automaticamente `feature/<slug>` ou `hotfix/<slug>` e integra via **Pull Request**. |
 | **Portabilidade Multi-IDE** | Uma única fonte de verdade (`core/`) compilada para **Antigravity** (plugin nativo), **GitHub Copilot** (`.github/`) e **Claude Code** (adaptador mínimo customizável). |
@@ -42,18 +42,18 @@ Padronizar o ciclo completo de engenharia assistida por IA para que qualquer dem
 O kit opera em **três trilhas** para evitar burocracia e economizar tokens:
 
 - **`Fast-Track` (`<= 2` arquivos, baixo risco):** ajuste simples/bugfix isolado → confirmar entendimento, criar branch `hotfix/*`/`feature/*`, alterar com escopo mínimo, testar e abrir PR (sem `.ai-works/` nem subagents).
-- **`SDD Light` (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` unificado (`Scope`, `AC-XX`, `Target Files` e `Tasks`) + `session.md`, mantendo **Approval Gate** e usando apenas **1** subagent (`reviewer`) no `sdlc-verify`.
+- **`SDD Light` (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` unificado (`Scope`, `AC-XX`, `Target Files` e `Tasks`) + `session.md`, mantendo **Approval Gate** e usando apenas **1** subagent (`reviewer`) no `sdd-verify`.
 - **`SDD Full` (`> 5` arquivos ou mudança arquitetural):** fluxo completo:
 
 ```mermaid
 flowchart LR
-    Init["sdlc-init\n(Bootstrap + codebase-map)"] --> Spec["sdlc-spec\n(Modo Interativo)"]
-    Spec --> Plan["sdlc-plan\n(plan.md com Tasks + ADRs)"]
+    Init["sdd-init\n(Bootstrap + codebase-map)"] --> Spec["sdd-spec\n(Modo Interativo)"]
+    Spec --> Plan["sdd-plan\n(plan.md com Tasks + ADRs)"]
     Plan --> Gate{"Approval Gate"}
-    Gate -->|"Aprovado"| Impl["sdlc-implement\n(Modo Autonomo + AI-TDD)"]
-    Impl <--> Sess["sdlc-session\n(Checkpoint / Resume)"]
-    Impl --> Verify["sdlc-verify\n(scope-guard + reviewer)"]
-    Verify --> Ship["sdlc-ship\n(PR, docs vivas, close & archive)"]
+    Gate -->|"Aprovado"| Impl["sdd-implement\n(Modo Autonomo + AI-TDD)"]
+    Impl <--> Sess["sdd-session\n(Checkpoint / Resume)"]
+    Impl --> Verify["sdd-verify\n(scope-guard + reviewer)"]
+    Verify --> Ship["sdd-ship\n(PR, docs vivas, close & archive)"]
 ```
 
 ---
@@ -67,10 +67,10 @@ flowchart LR
 ### Caminho 1 — Assistido pela IA (Recomendado)
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/lpaivarocha/ai-sdlc-kit.git
+   git clone https://github.com/lpaivarocha/ai-sdd-flow.git
    ```
-2. Abra a pasta `ai-sdlc-kit` no **Antigravity**, **GitHub Copilot** ou **Claude Code** e peça:
-   > *"Execute a skill `sdlc-setup` para verificar pré-requisitos e instalar o `ai-sdlc-kit`."*
+2. Abra a pasta `ai-sdd-flow` no **Antigravity**, **GitHub Copilot** ou **Claude Code** e peça:
+   > *"Execute a skill `sdd-setup` para verificar pré-requisitos e instalar o `ai-sdd-flow`."*
 3. A IA vai checar Git/Node (e ajudar a instalar o que faltar sob sua confirmação), rodar o `doctor`, instalar o plugin local e configurar suas preferências (incluindo o repositório opcional de archive).
 
 ### Caminho 2 — Via CLI direto (1 minuto)
@@ -78,7 +78,7 @@ flowchart LR
 # 1. Verificar pre-requisitos e integridade do kit
 node scripts/install.mjs doctor
 
-# 2. Instalar como plugin global no Antigravity (~/.gemini/config/plugins/ai-sdlc-kit)
+# 2. Instalar como plugin global no Antigravity (~/.gemini/config/plugins/ai-sdd-flow)
 node scripts/install.mjs install antigravity --global
 
 # 3. (Opcional) Aplicar adaptador do GitHub Copilot em um projeto especifico
@@ -96,9 +96,9 @@ node scripts/install.mjs scan-secrets --target /caminho/do/seu-projeto
 
 ---
 
-## 6. Estrutura Criada dentro de cada Projeto-Alvo (`sdlc-init`)
+## 6. Estrutura Criada dentro de cada Projeto-Alvo (`sdd-init`)
 
-Ao iniciar um trabalho SDD em um projeto que ainda não possui a estrutura, o agente detecta automaticamente e oferece executar `sdlc-init`:
+Ao iniciar um trabalho SDD em um projeto que ainda não possui a estrutura, o agente detecta automaticamente e oferece executar `sdd-init`:
 
 ```text
 <seu-projeto>/
@@ -118,7 +118,7 @@ Ao iniciar um trabalho SDD em um projeto que ainda não possui a estrutura, o ag
         └── scratch/                       # Arquivos temporarios usados durante o plano
 ```
 
-Ao fechar o work (`sdlc-session close`), o `session.md` consolida o **esforço real (`effort_minutes`)**, a **estimativa transparente de tokens (`tokens_estimated` + `tokens_actual` opcional)** e os **modelos de IA usados pelo orquestrador e subagents**, podendo arquivar a pasta inteira no seu repositório privado de histórico via:
+Ao fechar o work (`sdd-session close`), o `session.md` consolida o **esforço real (`effort_minutes`)**, a **estimativa transparente de tokens (`tokens_estimated` + `tokens_actual` opcional)** e os **modelos de IA usados pelo orquestrador e subagents**, podendo arquivar a pasta inteira no seu repositório privado de histórico via:
 
 ```bash
 node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-create-customer-screen"
@@ -131,15 +131,15 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 ### Skills (`core/skills/`)
 | Skill | Fase / Finalidade |
 | :--- | :--- |
-| **`sdlc-setup`** | Verifica pré-requisitos, instala runtimes ausentes (com confirmação), roda `doctor` e instala adaptadores. |
-| **`sdlc-init`** | Bootstrap SDD de projetos novos (*greenfield*) ou existentes (*brownfield*) + `codebase-map.md`. |
-| **`sdlc-spec`** | Modo interativo de concepção: entrevista estruturada + `spec.md` com `Acceptance Criteria` testáveis. |
-| **`sdlc-plan`** | Design técnico (`plan.md` unificado com `Target Files` e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório. |
-| **`sdlc-implement`** | Execução autônoma dentro do plano aprovado com **AI-TDD** e testes escopados. |
-| **`sdlc-session`** | *Save-game* (`checkpoint`), retomada econômica (`resume` linhas `1–55`), *Milestone Flush* no `Interaction Log` e `close` com métricas, modelos usados e archive. |
-| **`sdlc-verify`** | Verificação independente calibrada pela trilha: `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
-| **`sdlc-ship`** | Proteção da `main` (`feature/*`/`hotfix/*` + PR), gate obrigatório `scan-secrets`, resumo de PR/commit, docs vivas e `close`. |
-| **`sdlc-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
+| **`sdd-setup`** | Verifica pré-requisitos, instala runtimes ausentes (com confirmação), roda `doctor` e instala adaptadores. |
+| **`sdd-init`** | Bootstrap SDD de projetos novos (*greenfield*) ou existentes (*brownfield*) + `codebase-map.md`. |
+| **`sdd-spec`** | Modo interativo de concepção: entrevista estruturada + `spec.md` com `Acceptance Criteria` testáveis. |
+| **`sdd-plan`** | Design técnico (`plan.md` unificado com `Target Files` e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório. |
+| **`sdd-implement`** | Execução autônoma dentro do plano aprovado com **AI-TDD** e testes escopados. |
+| **`sdd-session`** | *Save-game* (`checkpoint`), retomada econômica (`resume` linhas `1–55`), *Milestone Flush* no `Interaction Log` e `close` com métricas, modelos usados e archive. |
+| **`sdd-verify`** | Verificação independente calibrada pela trilha: `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
+| **`sdd-ship`** | Proteção da `main` (`feature/*`/`hotfix/*` + PR), gate obrigatório `scan-secrets`, resumo de PR/commit, docs vivas e `close`. |
+| **`sdd-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
 
 ### Agents (`core/agents/`) e `Model Tiering`
 | Agent | `model_tier` | Papel |
@@ -151,10 +151,10 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 
 ---
 
-## 8. Arquitetura do Repositório `ai-sdlc-kit`
+## 8. Arquitetura do Repositório `ai-sdd-flow`
 
 ```text
-ai-sdlc-kit/
+ai-sdd-flow/
 ├── AGENTS.md               # Bootstrap para agentes que abrem este repositorio
 ├── README.md
 ├── core/                   # Fonte unica de verdade (agnostica de modelo/IDE)
@@ -176,4 +176,4 @@ ai-sdlc-kit/
 
 - **Explicações, documentação e comunicação com o usuário:** Português (PT-BR).
 - **Conceitos técnicos, acrônimos, código, nomes de arquivos, pastas, skills e agents:** Inglês.
-- **Para evoluir o kit:** edite apenas `core/` ou `adapters/` (nunca `dist/`), siga `core/skills/sdlc-meta-author/SKILL.md` e rode `node scripts/install.mjs doctor` e `node scripts/install.mjs build`.
+- **Para evoluir o kit:** edite apenas `core/` ou `adapters/` (nunca `dist/`), siga `core/skills/sdd-meta-author/SKILL.md` e rode `node scripts/install.mjs doctor` e `node scripts/install.mjs build`.

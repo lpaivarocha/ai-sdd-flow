@@ -36,7 +36,7 @@ function readLines(relPath) {
   return { content, lines: content.split(/\r?\n/) };
 }
 
-describe("ai-sdlc-kit — Session Interaction Log & Pre-Commit Secret Scan", () => {
+describe("ai-sdd-flow — Session Interaction Log & Pre-Commit Secret Scan", () => {
   it("AC-01: core/templates/session.md keeps operational header < 55 lines and appends Interaction Log", () => {
     const { content, lines } = readLines("core/templates/session.md");
 
@@ -64,10 +64,10 @@ describe("ai-sdlc-kit — Session Interaction Log & Pre-Commit Secret Scan", () 
     assert.match(content, /^---$/m, "Expected horizontal separator --- before Interaction Log");
   });
 
-  it("AC-02: sdlc-session enforces partial header read (1-55) on resume and stays <= 100 lines", () => {
-    const { content, lines } = readLines("core/skills/sdlc-session/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-session/SKILL.md has ${lines.length} lines (budget <= 100)`);
-    assert.match(content, /^name:\s*sdlc-session$/m);
+  it("AC-02: sdd-session enforces partial header read (1-55) on resume and stays <= 100 lines", () => {
+    const { content, lines } = readLines("core/skills/sdd-session/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-session/SKILL.md has ${lines.length} lines (budget <= 100)`);
+    assert.match(content, /^name:\s*sdd-session$/m);
     assert.match(content, /Interaction Log/);
 
     const resumeMatch = content.match(/### Modo 2: `resume`[\s\S]*?(?=### Modo 3:|$)/);
@@ -76,21 +76,21 @@ describe("ai-sdlc-kit — Session Interaction Log & Pre-Commit Secret Scan", () 
     assert.match(resumeMatch[0], /Interaction Log/, "Modo 2: resume must explain on-demand Interaction Log read");
   });
 
-  it("AC-03: sdlc-spec, sdlc-plan, and sdlc-implement log interactions and stay <= 100 lines", () => {
+  it("AC-03: sdd-spec, sdd-plan, and sdd-implement log interactions and stay <= 100 lines", () => {
     const specs = [
       {
-        rel: "core/skills/sdlc-spec/SKILL.md",
-        name: "sdlc-spec",
+        rel: "core/skills/sdd-spec/SKILL.md",
+        name: "sdd-spec",
         pattern: /Interaction Log[\s\S]*verbatim|verbatim[\s\S]*Interaction Log/i,
       },
       {
-        rel: "core/skills/sdlc-plan/SKILL.md",
-        name: "sdlc-plan",
+        rel: "core/skills/sdd-plan/SKILL.md",
+        name: "sdd-plan",
         pattern: /Interaction Log/,
       },
       {
-        rel: "core/skills/sdlc-implement/SKILL.md",
-        name: "sdlc-implement",
+        rel: "core/skills/sdd-implement/SKILL.md",
+        name: "sdd-implement",
         pattern: /Interaction Log/,
       },
     ];
@@ -104,7 +104,7 @@ describe("ai-sdlc-kit — Session Interaction Log & Pre-Commit Secret Scan", () 
   });
 
   it("AC-04: install.mjs scan-secrets passes on clean/placeholder repo and flags/masks real secrets", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ai-sdlc-secret-scan-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ai-sdd-secret-scan-"));
     const env = buildChildEnv();
     const gitBin = resolveGitBin();
 
@@ -224,13 +224,13 @@ describe("ai-sdlc-kit — Session Interaction Log & Pre-Commit Secret Scan", () 
     }
   });
 
-  it("AC-05: sdlc-ship and core/AGENTS.md enforce pre-commit secret scan and user decision gate", () => {
+  it("AC-05: sdd-ship and core/AGENTS.md enforce pre-commit secret scan and user decision gate", () => {
     const agents = readLines("core/AGENTS.md");
     assert.ok(agents.lines.length <= 120, `core/AGENTS.md has ${agents.lines.length} lines (budget <= 120)`);
     assert.match(agents.content, /secret|segredo|senha/i);
 
-    const ship = readLines("core/skills/sdlc-ship/SKILL.md");
-    assert.ok(ship.lines.length <= 100, `sdlc-ship/SKILL.md has ${ship.lines.length} lines (budget <= 100)`);
+    const ship = readLines("core/skills/sdd-ship/SKILL.md");
+    assert.ok(ship.lines.length <= 100, `sdd-ship/SKILL.md has ${ship.lines.length} lines (budget <= 100)`);
     assert.match(ship.content, /scan-secrets/);
     assert.match(ship.content, /mascar|mask/i);
     assert.match(ship.content, /decid|decisão|pergunt/i);
@@ -257,9 +257,9 @@ describe("ai-sdlc-kit — Session Interaction Log & Pre-Commit Secret Scan", () 
     const coreSession = fs.readFileSync(path.join(ROOT, "core/templates/session.md"), "utf8");
     const distTemplateTargets = [
       "dist/antigravity/templates/session.md",
-      "dist/antigravity/skills/sdlc-init/references/templates/session.md",
-      "dist/copilot/.github/skills/sdlc-init/references/templates/session.md",
-      "dist/claude-code/.claude/skills/sdlc-init/references/templates/session.md",
+      "dist/antigravity/skills/sdd-init/references/templates/session.md",
+      "dist/copilot/.github/skills/sdd-init/references/templates/session.md",
+      "dist/claude-code/.claude/skills/sdd-init/references/templates/session.md",
     ];
     for (const target of distTemplateTargets) {
       assert.equal(
@@ -269,7 +269,7 @@ describe("ai-sdlc-kit — Session Interaction Log & Pre-Commit Secret Scan", () 
       );
     }
 
-    for (const skill of ["sdlc-session", "sdlc-spec", "sdlc-plan", "sdlc-implement", "sdlc-ship"]) {
+    for (const skill of ["sdd-session", "sdd-spec", "sdd-plan", "sdd-implement", "sdd-ship"]) {
       const src = fs.readFileSync(path.join(ROOT, `core/skills/${skill}/SKILL.md`), "utf8");
       assert.equal(fs.readFileSync(path.join(ROOT, `dist/antigravity/skills/${skill}/SKILL.md`), "utf8"), src);
       assert.equal(fs.readFileSync(path.join(ROOT, `dist/copilot/.github/skills/${skill}/SKILL.md`), "utf8"), src);

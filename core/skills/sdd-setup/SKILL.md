@@ -1,16 +1,16 @@
 ---
-name: sdlc-setup
+name: sdd-setup
 description: >-
   Verifica pre-requisitos (Git/Node), roda doctor/build, instala o plugin (Antigravity/Copilot/Claude) e configura archiveRepo.
 ---
 
-# Skill: `sdlc-setup` (Prerequisites, Install & Doctor)
+# Skill: `sdd-setup` (Prerequisites, Install & Doctor)
 
 ## Objetivo
-Garantir que o ambiente local possua todos os pré-requisitos necessários, instalar os adaptadores escolhidos do `ai-sdlc-kit` e validar que tudo está operacional.
+Garantir que o ambiente local possua todos os pré-requisitos necessários, instalar os adaptadores escolhidos do `ai-sdd-flow` e validar que tudo está operacional.
 
 ## Quando Ativar
-- Primeira vez após clonar `ai-sdlc-kit`.
+- Primeira vez após clonar `ai-sdd-flow`.
 - Ao atualizar o repositório e querer republicar o plugin localmente.
 - Ao diagnosticar por que skills, rules ou agents não estão carregando.
 
@@ -31,7 +31,7 @@ Se algum pré-requisito estiver ausente:
 3. Revalide com `--version` após a instalação.
 
 ### 2. Executar o `doctor` do Kit
-Na raiz do repositório `ai-sdlc-kit`, execute:
+Na raiz do repositório `ai-sdd-flow`, execute:
 ```bash
 node scripts/install.mjs doctor
 ```
@@ -40,10 +40,10 @@ Analise a saída para confirmar caminhos de instalação (ex.: `~/.gemini/config
 ### 3. Alinhar Plataformas e Preferências com o Usuário
 Confirme rapidamente:
 1. Quais plataformas instalar agora:
-   - **Antigravity** (recomendado: global `--global` em `~/.gemini/config/plugins/ai-sdlc-kit`, ou local `--target <projeto>/.agents/plugins/ai-sdlc-kit`).
+   - **Antigravity** (recomendado: global `--global` em `~/.gemini/config/plugins/ai-sdd-flow`, ou local `--target <projeto>/.agents/plugins/ai-sdd-flow`).
    - **GitHub Copilot** (aplicado em um projeto específico: `--target <caminho-do-projeto>`).
    - **Claude Code** (adaptador mínimo customizável: `--target <caminho-do-projeto>` ou `dist/claude-code`).
-2. Se deseja configurar um **repositório privado de histórico (`archiveRepo`)** em `~/.ai-sdlc-kit.json` para salvar works encerrados fora dos projetos.
+2. Se deseja configurar um **repositório privado de histórico (`archiveRepo`)** em `~/.ai-sdd-flow.json` para salvar works encerrados fora dos projetos.
 
 ### 4. Instalar e Validar
 Execute os comandos correspondentes:

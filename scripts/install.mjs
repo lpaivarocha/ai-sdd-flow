@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ai-sdlc-kit CLI (Zero-Dependency Node.js ESM)
+ * ai-sdd-flow CLI (Zero-Dependency Node.js ESM)
  *
  * Commands:
  *   node scripts/install.mjs doctor
@@ -25,7 +25,7 @@ const ROOT = path.resolve(__dirname, "..");
 const CORE_DIR = path.join(ROOT, "core");
 const ADAPTERS_DIR = path.join(ROOT, "adapters");
 const DIST_DIR = path.join(ROOT, "dist");
-const USER_CONFIG_PATH = path.join(os.homedir(), ".ai-sdlc-kit.json");
+const USER_CONFIG_PATH = path.join(os.homedir(), ".ai-sdd-flow.json");
 
 function parseArgs(argv) {
   const positional = [];
@@ -170,7 +170,7 @@ function buildAntigravity() {
   copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(out, "skills"));
   copyDirRecursive(
     path.join(CORE_DIR, "templates"),
-    path.join(out, "skills", "sdlc-init", "references", "templates")
+    path.join(out, "skills", "sdd-init", "references", "templates")
   );
   copyDirRecursive(path.join(CORE_DIR, "templates"), path.join(out, "templates"));
 
@@ -202,7 +202,7 @@ function buildCopilot() {
   copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(ghDir, "skills"));
   copyDirRecursive(
     path.join(CORE_DIR, "templates"),
-    path.join(ghDir, "skills", "sdlc-init", "references", "templates")
+    path.join(ghDir, "skills", "sdd-init", "references", "templates")
   );
 
   const agentsOut = path.join(ghDir, "agents");
@@ -240,7 +240,7 @@ function buildClaudeCode() {
   copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(out, ".claude", "skills"));
   copyDirRecursive(
     path.join(CORE_DIR, "templates"),
-    path.join(out, ".claude", "skills", "sdlc-init", "references", "templates")
+    path.join(out, ".claude", "skills", "sdd-init", "references", "templates")
   );
 
   const agentsOut = path.join(out, ".claude", "agents");
@@ -273,7 +273,7 @@ function checkCmd(cmd) {
 }
 
 function runDoctor() {
-  console.log("=== ai-sdlc-kit doctor ===\n");
+  console.log("=== ai-sdd-flow doctor ===\n");
   let issues = 0;
 
   const nodeMajor = Number(process.versions.node.split(".")[0]);
@@ -341,7 +341,7 @@ function runDoctor() {
   }
   console.log(`[OK] Agents validated: ${validAgents}/${agentFiles.length}`);
 
-  const agyGlobalPluginDir = path.join(os.homedir(), ".gemini", "config", "plugins", "ai-sdlc-kit");
+  const agyGlobalPluginDir = path.join(os.homedir(), ".gemini", "config", "plugins", "ai-sdd-flow");
   console.log(
     `[INFO] Antigravity global plugin path: ${agyGlobalPluginDir} (${
       fs.existsSync(agyGlobalPluginDir) ? "installed" : "not installed yet"
@@ -377,9 +377,9 @@ function runInstall(platform, flags) {
     const built = buildAntigravity();
     let dest;
     if (flags.target) {
-      dest = path.resolve(String(flags.target), ".agents", "plugins", "ai-sdlc-kit");
+      dest = path.resolve(String(flags.target), ".agents", "plugins", "ai-sdd-flow");
     } else {
-      dest = path.join(os.homedir(), ".gemini", "config", "plugins", "ai-sdlc-kit");
+      dest = path.join(os.homedir(), ".gemini", "config", "plugins", "ai-sdd-flow");
     }
     fs.rmSync(dest, { recursive: true, force: true });
     copyDirRecursive(built, dest);
@@ -818,7 +818,7 @@ switch (command) {
     runScanSecrets(flags);
     break;
   default:
-    console.log(`ai-sdlc-kit CLI
+    console.log(`ai-sdd-flow CLI
 
 Usage:
   node scripts/install.mjs doctor

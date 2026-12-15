@@ -1,16 +1,16 @@
 ---
-name: sdlc-init
+name: sdd-init
 description: >-
   Bootstrap SDD de projetos greenfield/brownfield: cria AGENTS.md, docs/project/ (codebase-map <= 150 linhas), docs/adr/ e .ai-works/.
 ---
 
-# Skill: `sdlc-init` (Project Bootstrap)
+# Skill: `sdd-init` (Project Bootstrap)
 
 ## Objetivo
 Predefinir a estrutura de organização SDD dentro de um projeto-alvo, criando a memória viva do repositório e a área não versionada `.ai-works/` com custo mínimo de tokens.
 
 ## Regra de Segurança
-- **Nunca execute este bootstrap silenciosamente.** Se o usuário ainda não pediu explicitamente, pergunte primeiro se deseja inicializar o repositório com a estrutura `ai-sdlc-kit`.
+- **Nunca execute este bootstrap silenciosamente.** Se o usuário ainda não pediu explicitamente, pergunte primeiro se deseja inicializar o repositório com a estrutura `ai-sdd-flow`.
 
 ## Passo a Passo
 
@@ -30,7 +30,7 @@ Use os templates de `./references/templates/` (ou `core/templates/` no repo-font
 - Crie o diretório `.ai-works/` na raiz do projeto.
 - Verifique `.gitignore`: se `.ai-works/` ainda não estiver listado, adicione uma seção clara:
   ```gitignore
-  # AI SDLC Kit local works (non-versioned)
+  # AI SDD Flow local works (non-versioned)
   .ai-works/
   ```
 
@@ -40,4 +40,4 @@ Se o projeto também for usado no **GitHub Copilot** ou **Claude Code**, ofereç
 ### 5. Validação e Handoff
 - Confirme que `docs/project/codebase-map.md` tem **<= 150 linhas**.
 - Confirme que `.ai-works/` está ignorado pelo Git (`git check-ignore .ai-works/` quando houver Git).
-- Apresente um resumo curto dos arquivos criados e pergunte se o usuário quer ajustar algo antes de iniciar o primeiro work (`sdlc-spec`).
+- Apresente um resumo curto dos arquivos criados e pergunte se o usuário quer ajustar algo antes de iniciar o primeiro work (`sdd-spec`).

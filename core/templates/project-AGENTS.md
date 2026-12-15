@@ -1,6 +1,6 @@
 # Project Rules (`AGENTS.md`)
 
-> Este arquivo define o contexto específico deste repositório e complementa as regras globais do `ai-sdlc-kit`.
+> Este arquivo define o contexto específico deste repositório e complementa as regras globais do `ai-sdd-flow`.
 
 ## Project Identity
 - **Project Name:** `<project-name>`

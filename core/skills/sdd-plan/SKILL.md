@@ -1,18 +1,18 @@
 ---
-name: sdlc-plan
+name: sdd-plan
 description: >-
   Elabora plan.md unificado (Target Files, AI-TDD e Tasks) para SDD Light ou SDD Full, ADRs necessarios e para no Approval Gate.
 ---
 
-# Skill: `sdlc-plan` (Technical Plan, Tasks & Approval Gate)
+# Skill: `sdd-plan` (Technical Plan, Tasks & Approval Gate)
 
 ## Objetivo
 Traduzir os requisitos em um `plan.md` unificado (com `Target Files`, estratégia `AI-TDD` e checklist `## Tasks`), encerrando obrigatoriamente no **Approval Gate** antes de iniciar qualquer alteração de código.
 
 ## Regras Rígidas deste Modo
-- **Proibido alterar código de produção** durante `sdlc-plan`.
+- **Proibido alterar código de produção** durante `sdd-plan`.
 - **Native Tools First (Baixo Atrito):** durante o modo `Discovery / Plan`, priorize ferramentas nativas de leitura/busca de arquivos da IDE e evite comandos de terminal/Git desnecessários (`date`, `cat`, `grep`, `git status`/`git branch`) antes do `Approval Gate`.
-- **Approval Gate Obrigatório:** nunca iniciar `sdlc-implement` sem aprovação explícita do usuário após apresentar `plan.md`.
+- **Approval Gate Obrigatório:** nunca iniciar `sdd-implement` sem aprovação explícita do usuário após apresentar `plan.md`.
 
 ## Passo a Passo
 
@@ -29,7 +29,7 @@ Crie `.ai-works/<work>/plan.md` contendo:
 - **Technical Approach** claro e enxuto, garantindo **Design for Testability (AI-TDD)**.
 - **Target Files (Scope Contract):** tabela exata (`CREATE`, `MODIFY`, `DELETE`, `TEST`).
 - **AI-TDD & Verification Strategy:** **Scoped Test Command** e **Final Verification Commands**.
-- **Tasks (Checklist Executável):** tasks pequenas e ordenadas (`T-01`, `T-02`...) referenciando `AC-XX`, `Target Files` e verificação; `T-FINAL` deve incluir `sdlc-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
+- **Tasks (Checklist Executável):** tasks pequenas e ordenadas (`T-01`, `T-02`...) referenciando `AC-XX`, `Target Files` e verificação; `T-FINAL` deve incluir `sdd-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
 - **Risks & Mitigations.**
 
 ### 3. Atualizar `session.md` e Acionar o Approval Gate
@@ -38,4 +38,4 @@ Crie `.ai-works/<work>/plan.md` contendo:
 - **PARE** e pergunte explicitamente ao usuário, além da aprovação do plano, a **`Base Branch`** de onde partir (padrão `main`/`master`, ou outra branch que o usuário escolher) e qual **`Execution Mode`** deseja usar na execução:
   - **`Autonomous` (Recomendado / Baixo Atrito):** executa o plano aprovado com autonomia e comandos simples *Always-Allow Friendly*, interrompendo só em *blocker* real ou `Scope Drift`.
   - **`Supervised` (Passo a Passo):** confirma com o usuário antes de etapas sensíveis (criação de branch, comandos externos ou transição entre blocos de tasks).
-- Só após o "sim" do usuário registre `Base Branch`, `Execution Mode` e `Approval Status: Approved` (com timestamp) no `plan.md`, aplique **Milestone Flush** no `## Interaction Log` e avance para `sdlc-implement`.
+- Só após o "sim" do usuário registre `Base Branch`, `Execution Mode` e `Approval Status: Approved` (com timestamp) no `plan.md`, aplique **Milestone Flush** no `## Interaction Log` e avance para `sdd-implement`.

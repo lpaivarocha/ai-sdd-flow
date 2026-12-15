@@ -1,10 +1,10 @@
 ---
-name: sdlc-implement
+name: sdd-implement
 description: >-
   Executa o plan.md aprovado em modo autonomo com AI-TDD, protecao de branch (feature/*) e testes escopados.
 ---
 
-# Skill: `sdlc-implement` (Autonomous Execution & AI-TDD)
+# Skill: `sdd-implement` (Autonomous Execution & AI-TDD)
 
 ## Objetivo
 Executar a checklist `## Tasks` do `plan.md` aprovado com máxima autonomia, qualidade determinística (AI-TDD) e aderência estrita aos `Target Files`.
@@ -12,7 +12,7 @@ Executar a checklist `## Tasks` do `plan.md` aprovado com máxima autonomia, qua
 ## Pré-Condição Obrigatória (Gate Check)
 Antes de alterar qualquer arquivo:
 1. Leia `.ai-works/<work>/plan.md` e verifique `Approval Status: Approved` e `Execution Mode` (`Autonomous` ou `Supervised`; se ausente ou `Pending`, assuma `Supervised` por segurança).
-2. **Se NÃO estiver aprovado**, pare imediatamente e retorne ao **Approval Gate** de `sdlc-plan`.
+2. **Se NÃO estiver aprovado**, pare imediatamente e retorne ao **Approval Gate** de `sdd-plan`.
 3. **Proteção de Branch (`main`/`master`) e Sincronização com `Base Branch`:** leia `Base Branch` em `plan.md` (padrão `main`, ou `master` se `main` não existir). Se o repositório Git já possui commits:
    - Se já estiver em uma branch `feature/*` ou `hotfix/*` dedicada a **este** work, reutilize-a.
    - Caso contrário (estando em `<base-branch>`, `main` ou `master`, ou em uma branch `feature/*` / `hotfix/*` antiga de **outro work** — nunca empilhe um work novo sobre outro!), confirme que o *working tree* está limpo (se houver alterações não commitadas, **PARE** e avise o usuário). Se a branch `feature/<slug>` (ou `hotfix/<slug>`) já existir localmente para este work, faça `git checkout <branch>`; senão execute `git fetch origin <base-branch>` e crie/troque automaticamente para `feature/<slug>` a partir de `origin/<base-branch>` via `git checkout --no-track -b feature/<slug> origin/<base-branch>` (fallback para `<base-branch>` local se não houver remote `origin`) — em `Autonomous`, ou mediante confirmação breve em `Supervised` — usando o `<slug>` do work antes de alterar qualquer arquivo (código ou testes).
@@ -44,4 +44,4 @@ Para cada task pendente em `## Tasks` de `plan.md`:
 
 ### 4. Higiene de Sessão Durante a Execução (`Milestone Flush`)
 - Evite editar `session.md` a cada passo trivial. Aplique **Milestone Flush** (gravando em lote no `## Interaction Log` e atualizando `Resume Pointer <= 55 linhas`) apenas quando pausar por *blocker* / consulta de `Scope Drift` / nova instrução do usuário ou em um `checkpoint`.
-- Ao concluir todas as tasks de código, avance automaticamente para **`sdlc-verify`**.
+- Ao concluir todas as tasks de código, avance automaticamente para **`sdd-verify`**.
