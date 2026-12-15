@@ -19,7 +19,7 @@ function readLines(relPath) {
   return { content, lines: content.split(/\r?\n/) };
 }
 
-describe("ai-sdlc-kit — Branch Protection & PR-Only Workflow", () => {
+describe("ai-sdd-flow — Branch Protection & PR-Only Workflow", () => {
   it("AC-01: core/AGENTS.md prohibits direct commits to main/master and requires feature/* or hotfix/* + PR", () => {
     const { content, lines } = readLines("core/AGENTS.md");
     assert.ok(lines.length <= 120, `core/AGENTS.md has ${lines.length} lines (budget <= 120)`);
@@ -35,13 +35,13 @@ describe("ai-sdlc-kit — Branch Protection & PR-Only Workflow", () => {
     assert.match(rule, /Pull Request|\bPR\b/);
   });
 
-  it("AC-02: sdlc-implement enforces creating feature/<slug> on main/master before editing any file", () => {
-    const { content, lines } = readLines("core/skills/sdlc-implement/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
-    assert.match(content, /^name:\s*sdlc-implement$/m);
+  it("AC-02: sdd-implement enforces creating feature/<slug> on main/master before editing any file", () => {
+    const { content, lines } = readLines("core/skills/sdd-implement/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
+    assert.match(content, /^name:\s*sdd-implement$/m);
 
     const gateMatch = content.match(/## Pré-Condição Obrigatória[\s\S]*?(?=## Passo a Passo)/);
-    assert.ok(gateMatch, "Missing Pré-Condição Obrigatória section in sdlc-implement/SKILL.md");
+    assert.ok(gateMatch, "Missing Pré-Condição Obrigatória section in sdd-implement/SKILL.md");
     const gate = gateMatch[0];
 
     assert.match(gate, /já possui commits/i);
@@ -51,13 +51,13 @@ describe("ai-sdlc-kit — Branch Protection & PR-Only Workflow", () => {
     assert.match(gate, /reutilize-a/i);
   });
 
-  it("AC-03: sdlc-ship blocks direct commit/push to main/master, handles no-Git repos, and directs PR", () => {
-    const { content, lines } = readLines("core/skills/sdlc-ship/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-ship/SKILL.md has ${lines.length} lines (budget <= 100)`);
-    assert.match(content, /^name:\s*sdlc-ship$/m);
+  it("AC-03: sdd-ship blocks direct commit/push to main/master, handles no-Git repos, and directs PR", () => {
+    const { content, lines } = readLines("core/skills/sdd-ship/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-ship/SKILL.md has ${lines.length} lines (budget <= 100)`);
+    assert.match(content, /^name:\s*sdd-ship$/m);
 
     const step1Match = content.match(/### 1\.[\s\S]*?(?=### 2\.)/);
-    assert.ok(step1Match, "Missing Step 1 in sdlc-ship/SKILL.md");
+    assert.ok(step1Match, "Missing Step 1 in sdd-ship/SKILL.md");
     const step1 = step1Match[0];
 
     assert.match(step1, /não houver repositório Git inicializado/i);
@@ -110,7 +110,7 @@ describe("ai-sdlc-kit — Branch Protection & PR-Only Workflow", () => {
     assert.equal(distAgyManifest.version, srcAgyManifest.version);
     assert.equal(distClaudeManifest.version, srcAgyManifest.version);
 
-    for (const skill of ["sdlc-implement", "sdlc-ship"]) {
+    for (const skill of ["sdd-implement", "sdd-ship"]) {
       const src = readText(`core/skills/${skill}/SKILL.md`);
       assert.equal(readText(`dist/antigravity/skills/${skill}/SKILL.md`), src);
       assert.equal(readText(`dist/copilot/.github/skills/${skill}/SKILL.md`), src);

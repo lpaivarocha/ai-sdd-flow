@@ -19,30 +19,30 @@ function readLines(relPath) {
   return { content, lines: content.split(/\r?\n/) };
 }
 
-describe("ai-sdlc-kit — Low-Friction Plan Mode & Execution Mode Selection", () => {
+describe("ai-sdd-flow — Low-Friction Plan Mode & Execution Mode Selection", () => {
   it("AC-01: core/templates/plan.md declares Execution Mode (Autonomous | Supervised)", () => {
     const content = readText("core/templates/plan.md");
     assert.match(content, /- \*\*Execution Mode:\*\*.*Autonomous.*Supervised/);
   });
 
-  it("AC-02: sdlc-plan enforces Native Tools First in Discovery and asks Execution Mode at Approval Gate", () => {
-    const { content, lines } = readLines("core/skills/sdlc-plan/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-plan/SKILL.md has ${lines.length} lines (budget <= 100)`);
+  it("AC-02: sdd-plan enforces Native Tools First in Discovery and asks Execution Mode at Approval Gate", () => {
+    const { content, lines } = readLines("core/skills/sdd-plan/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-plan/SKILL.md has ${lines.length} lines (budget <= 100)`);
     assert.match(content, /Native Tools First[\s\S]*evite comandos de terminal\/Git desnecessários/i);
 
     const step3 = content.match(/### 3\.[\s\S]*$/);
-    assert.ok(step3, "Missing Step 3 (Approval Gate) in sdlc-plan/SKILL.md");
+    assert.ok(step3, "Missing Step 3 (Approval Gate) in sdd-plan/SKILL.md");
     assert.match(step3[0], /Execution Mode/);
     assert.match(step3[0], /Autonomous/);
     assert.match(step3[0], /Supervised/);
   });
 
-  it("AC-03: sdlc-implement validates Execution Mode with Supervised fallback and specifies Always-Allow commands", () => {
-    const { content, lines } = readLines("core/skills/sdlc-implement/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
+  it("AC-03: sdd-implement validates Execution Mode with Supervised fallback and specifies Always-Allow commands", () => {
+    const { content, lines } = readLines("core/skills/sdd-implement/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
 
     const gate = content.match(/## Pré-Condição Obrigatória[\s\S]*?(?=## Passo a Passo)/);
-    assert.ok(gate, "Missing Gate Check in sdlc-implement/SKILL.md");
+    assert.ok(gate, "Missing Gate Check in sdd-implement/SKILL.md");
     assert.match(gate[0], /Execution Mode/);
     assert.match(gate[0], /assuma `Supervised`/i);
     assert.match(gate[0], /em `Autonomous`[\s\S]*confirmação breve em `Supervised`/i);
@@ -51,14 +51,14 @@ describe("ai-sdlc-kit — Low-Friction Plan Mode & Execution Mode Selection", ()
     assert.match(content, /sem encadear com `;`\/`&&`, pipes \(`\|`\)/i);
   });
 
-  it("AC-04: sdlc-session uses context timestamp across all modes and sdlc-setup provides safe Allowlist/Denylist", () => {
-    const session = readLines("core/skills/sdlc-session/SKILL.md");
-    assert.ok(session.lines.length <= 100, `sdlc-session/SKILL.md has ${session.lines.length} lines (budget <= 100)`);
+  it("AC-04: sdd-session uses context timestamp across all modes and sdd-setup provides safe Allowlist/Denylist", () => {
+    const session = readLines("core/skills/sdd-session/SKILL.md");
+    assert.ok(session.lines.length <= 100, `sdd-session/SKILL.md has ${session.lines.length} lines (budget <= 100)`);
     const ctxMatches = session.content.match(/timestamp atual.*contexto da IDE/gi) || [];
     assert.equal(ctxMatches.length, 3, "Expected context-first timestamp rule in checkpoint, resume, and close");
 
-    const setup = readLines("core/skills/sdlc-setup/SKILL.md");
-    assert.ok(setup.lines.length <= 100, `sdlc-setup/SKILL.md has ${setup.lines.length} lines (budget <= 100)`);
+    const setup = readLines("core/skills/sdd-setup/SKILL.md");
+    assert.ok(setup.lines.length <= 100, `sdd-setup/SKILL.md has ${setup.lines.length} lines (budget <= 100)`);
     assert.match(setup.content, /Command Allowlist/);
     assert.match(setup.content, /`git status`/);
     assert.match(setup.content, /`git diff`/);
@@ -95,14 +95,14 @@ describe("ai-sdlc-kit — Low-Friction Plan Mode & Execution Mode Selection", ()
     const corePlanTpl = readText("core/templates/plan.md");
     for (const target of [
       "dist/antigravity/templates/plan.md",
-      "dist/antigravity/skills/sdlc-init/references/templates/plan.md",
-      "dist/copilot/.github/skills/sdlc-init/references/templates/plan.md",
-      "dist/claude-code/.claude/skills/sdlc-init/references/templates/plan.md",
+      "dist/antigravity/skills/sdd-init/references/templates/plan.md",
+      "dist/copilot/.github/skills/sdd-init/references/templates/plan.md",
+      "dist/claude-code/.claude/skills/sdd-init/references/templates/plan.md",
     ]) {
       assert.equal(readText(target), corePlanTpl, `Propagated plan.md template mismatch at ${target}`);
     }
 
-    for (const skill of ["sdlc-plan", "sdlc-implement", "sdlc-session", "sdlc-setup"]) {
+    for (const skill of ["sdd-plan", "sdd-implement", "sdd-session", "sdd-setup"]) {
       const src = readText(`core/skills/${skill}/SKILL.md`);
       assert.equal(readText(`dist/antigravity/skills/${skill}/SKILL.md`), src);
       assert.equal(readText(`dist/copilot/.github/skills/${skill}/SKILL.md`), src);

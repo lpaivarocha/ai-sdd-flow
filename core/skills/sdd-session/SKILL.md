@@ -1,16 +1,16 @@
 ---
-name: sdlc-session
+name: sdd-session
 description: >-
   Save-game (checkpoint), retomada economica em chat limpo (resume linhas 1-55) e close com metricas, modelos usados e archive.
 ---
 
-# Skill: `sdlc-session` (Save-Game, Resume & Close)
+# Skill: `sdd-session` (Save-Game, Resume & Close)
 
 ## Objetivo
 Garantir continuidade perfeita entre sessões e IDEs (Antigravity, GitHub Copilot, Claude Code) reduzindo o consumo de tokens em conversas longas e registrando esforço real, modelos utilizados e histórico literal do usuário.
 
 ## Regra Transversal: `Milestone Flush` no `Interaction Log`
-Para não gastar tool calls editando `session.md` a cada pergunta curta, anexe interações acumuladas em lote (**Milestone Flush**) nos **4 marcos naturais** — (1) abertura do work (`Spec`/`SDD Light`), (2) saída do `Approval Gate`, (3) `checkpoint`/`pause` ou *blocker*, e (4) `close` (`sdlc-ship`) — sempre preservando prompts/respostas do usuário *verbatim* e questionamentos da IA em bullets objetivos.
+Para não gastar tool calls editando `session.md` a cada pergunta curta, anexe interações acumuladas em lote (**Milestone Flush**) nos **4 marcos naturais** — (1) abertura do work (`Spec`/`SDD Light`), (2) saída do `Approval Gate`, (3) `checkpoint`/`pause` ou *blocker*, e (4) `close` (`sdd-ship`) — sempre preservando prompts/respostas do usuário *verbatim* e questionamentos da IA em bullets objetivos.
 
 ## Modos de Operação
 
@@ -35,13 +35,13 @@ Use quando o usuário pedir para continuar um work existente:
 4. Apresente um resumo de 3–5 linhas confirmando onde parou e qual o próximo passo imediato, e continue da fase correspondente.
 
 ### Modo 3: `close` (Fechar Sessão e Encerrar Work)
-Use ao concluir a entrega (`sdlc-ship`) ou encerrar um work:
+Use ao concluir a entrega (`sdd-ship`) ou encerrar um work:
 1. Use o timestamp atual do contexto da IDE (ou `date`/`Get-Date` apenas se indisponível) e feche a linha ativa de `Session History` (incluindo `Orchestrator (Platform / Model)` e `Subagents & Models`).
 2. Calcule **`Total Real Effort (effort_minutes)`** somando todos os blocos de `Session History`.
 3. Preencha **`Estimated Tokens (tokens_estimated)`** (explicitamente marcado como estimativa heurística), deixe **`Actual Tokens (tokens_actual, opcional)`** pronto e consolide **`Models Used (Orchestrator & Subagents)`** listando todos os modelos utilizados pelo orquestrador e pelos subagents no work.
 4. Aplique **Milestone Flush** final no **`## Interaction Log`** (incluindo eventuais alertas de `scan-secrets` / decisões de `Verify` e `Ship`), e atualize `Status: Closed` e `Current Phase: Done` em `session.md` (e `Status: Completed` em `spec.md`, se existir).
 5. **Archive Opcional:** se houver `archiveRepo` configurado (ou se o usuário desejar), execute:
    ```bash
-   node <caminho-do-ai-sdlc-kit>/scripts/install.mjs archive --work ".ai-works/<work-id>" --archive-repo "<caminho-archive-repo>"
+   node <caminho-do-ai-sdd-flow>/scripts/install.mjs archive --work ".ai-works/<work-id>" --archive-repo "<caminho-archive-repo>"
    ```
    Registre o caminho em `Archived To`.

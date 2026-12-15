@@ -19,29 +19,29 @@ function readLines(relPath) {
   return { content, lines: content.split(/\r?\n/) };
 }
 
-describe("ai-sdlc-kit — Base Branch Sync & Automatic PR Creation", () => {
+describe("ai-sdd-flow — Base Branch Sync & Automatic PR Creation", () => {
   it("AC-01: core/templates/plan.md declares Base Branch field", () => {
     const content = readText("core/templates/plan.md");
     assert.match(content, /- \*\*Base Branch:\*\*.*`main`/);
   });
 
-  it("AC-02: sdlc-plan confirms and records Base Branch alongside Execution Mode at Approval Gate", () => {
-    const { content, lines } = readLines("core/skills/sdlc-plan/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-plan/SKILL.md has ${lines.length} lines (budget <= 100)`);
+  it("AC-02: sdd-plan confirms and records Base Branch alongside Execution Mode at Approval Gate", () => {
+    const { content, lines } = readLines("core/skills/sdd-plan/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-plan/SKILL.md has ${lines.length} lines (budget <= 100)`);
 
     const step3 = content.match(/### 3\.[\s\S]*$/);
-    assert.ok(step3, "Missing Step 3 (Approval Gate) in sdlc-plan/SKILL.md");
+    assert.ok(step3, "Missing Step 3 (Approval Gate) in sdd-plan/SKILL.md");
     assert.match(step3[0], /Base Branch/);
     assert.match(step3[0], /Execution Mode/);
     assert.match(step3[0], /registre `Base Branch`, `Execution Mode`/);
   });
 
-  it("AC-03: sdlc-implement syncs origin/<base-branch>, checks clean working tree, handles existing branch and local fallback", () => {
-    const { content, lines } = readLines("core/skills/sdlc-implement/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
+  it("AC-03: sdd-implement syncs origin/<base-branch>, checks clean working tree, handles existing branch and local fallback", () => {
+    const { content, lines } = readLines("core/skills/sdd-implement/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
 
     const gate = content.match(/## Pré-Condição Obrigatória[\s\S]*?(?=## Passo a Passo)/);
-    assert.ok(gate, "Missing Gate Check in sdlc-implement/SKILL.md");
+    assert.ok(gate, "Missing Gate Check in sdd-implement/SKILL.md");
     assert.match(gate[0], /Base Branch/);
     assert.match(gate[0], /git fetch origin <base-branch>/);
     assert.match(gate[0], /git checkout --no-track -b feature\/<slug> origin\/<base-branch>/);
@@ -51,16 +51,16 @@ describe("ai-sdlc-kit — Base Branch Sync & Automatic PR Creation", () => {
     assert.match(gate[0], /já existir localmente/i);
   });
 
-  it("AC-04: sdlc-ship protects custom Base Branch, syncs safely after commit, and automates non-interactive PR in Autonomous", () => {
-    const { content, lines } = readLines("core/skills/sdlc-ship/SKILL.md");
-    assert.ok(lines.length <= 100, `sdlc-ship/SKILL.md has ${lines.length} lines (budget <= 100)`);
+  it("AC-04: sdd-ship protects custom Base Branch, syncs safely after commit, and automates non-interactive PR in Autonomous", () => {
+    const { content, lines } = readLines("core/skills/sdd-ship/SKILL.md");
+    assert.ok(lines.length <= 100, `sdd-ship/SKILL.md has ${lines.length} lines (budget <= 100)`);
 
     const step1 = content.match(/### 1\.[\s\S]*?(?=### 2\.)/);
-    assert.ok(step1, "Missing Step 1 in sdlc-ship/SKILL.md");
+    assert.ok(step1, "Missing Step 1 in sdd-ship/SKILL.md");
     assert.match(step1[0], /`<base-branch>`, `main` ou `master`/);
 
     const step3 = content.match(/### 3\.[\s\S]*?(?=### 4\.)/);
-    assert.ok(step3, "Missing Step 3 in sdlc-ship/SKILL.md");
+    assert.ok(step3, "Missing Step 3 in sdd-ship/SKILL.md");
     assert.match(step3[0], /Execution Mode/);
     assert.match(step3[0], /Autonomous/);
     assert.match(step3[0], /scan-secrets/);
@@ -99,14 +99,14 @@ describe("ai-sdlc-kit — Base Branch Sync & Automatic PR Creation", () => {
     const corePlanTpl = readText("core/templates/plan.md");
     for (const target of [
       "dist/antigravity/templates/plan.md",
-      "dist/antigravity/skills/sdlc-init/references/templates/plan.md",
-      "dist/copilot/.github/skills/sdlc-init/references/templates/plan.md",
-      "dist/claude-code/.claude/skills/sdlc-init/references/templates/plan.md",
+      "dist/antigravity/skills/sdd-init/references/templates/plan.md",
+      "dist/copilot/.github/skills/sdd-init/references/templates/plan.md",
+      "dist/claude-code/.claude/skills/sdd-init/references/templates/plan.md",
     ]) {
       assert.equal(readText(target), corePlanTpl, `Propagated plan.md template mismatch at ${target}`);
     }
 
-    for (const skill of ["sdlc-plan", "sdlc-implement", "sdlc-ship"]) {
+    for (const skill of ["sdd-plan", "sdd-implement", "sdd-ship"]) {
       const src = readText(`core/skills/${skill}/SKILL.md`);
       assert.equal(readText(`dist/antigravity/skills/${skill}/SKILL.md`), src);
       assert.equal(readText(`dist/copilot/.github/skills/${skill}/SKILL.md`), src);

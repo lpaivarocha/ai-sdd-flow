@@ -17,7 +17,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | `<YYYY-MM-DD HH:MM>` | `<YYYY-MM-DD HH:MM>` | `<0>` | `<tool / model>` | `<ex.: explorer (fast), reviewer (reasoning) ou None>` | `<resumo curto>` |
 
-## Effort & Token Summary (Preenchido no `sdlc-session close`)
+## Effort & Token Summary (Preenchido no `sdd-session close`)
 - **Total Real Effort (`effort_minutes`):** `<soma dos blocos em minutos>`
 - **Estimated Tokens (`tokens_estimated`):** `<estimativa heurística aproximada — ex.: ~45k tokens>`
 - **Actual Tokens (`tokens_actual`, opcional):** `<valor exato exibido pela IDE, se desejar>`
@@ -27,7 +27,7 @@
 ---
 
 ## Interaction Log (Append-Only — Não ler no `resume` padrão)
-> No `sdlc-session resume`, leia por padrão apenas o cabeçalho operacional deste arquivo (linhas 1–55). Consulte esta seção apenas sob demanda para auditar decisões ou prompts específicos.
+> No `sdd-session resume`, leia por padrão apenas o cabeçalho operacional deste arquivo (linhas 1–55). Consulte esta seção apenas sob demanda para auditar decisões ou prompts específicos.
 
 ### [`<YYYY-MM-DD HH:MM>`] Phase: `<Spec | Plan | Approval Gate | Implement | Verify | Ship>`
 - **User Prompt (Verbatim):**

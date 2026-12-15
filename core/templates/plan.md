@@ -33,7 +33,7 @@ Resumo objetivo da arquitetura e estratégia de implementação.
 
 - [ ] **T-01** — `<descrição curta>` (`Covers: AC-01` | `Target: <arquivos>` | `Verify: <teste>`)
 - [ ] **T-02** — `<descrição curta>` (`Covers: AC-02` | `Target: <arquivos>` | `Verify: <teste>`)
-- [ ] **T-FINAL** — Rodar `sdlc-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
+- [ ] **T-FINAL** — Rodar `sdd-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
 
 ## Risks & Mitigations
 - **Risk 1:** impacto e mitigação.

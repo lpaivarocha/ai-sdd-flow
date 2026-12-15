@@ -1,11 +1,11 @@
 # Architecture
 
-- **Last Updated:** `2026-12-12`
+- **Last Updated:** `2026-12-15`
 
 ## Tech Stack
 - **Language / Runtime:** Markdown + Node.js ESM (`>= 18`, zero external dependencies)
 - **Frameworks / Core Libraries:** Node.js built-ins only (`node:fs`, `node:path`, `node:os`, `node:child_process`, `node:url`)
-- **Storage / Persistence:** File-based (`core/`, `adapters/`, `~/.ai-sdlc-kit.json`, `.ai-works/<YYYYMMDD-slug>/`)
+- **Storage / Persistence:** File-based (`core/`, `adapters/`, `~/.ai-sdd-flow.json`, `.ai-works/<YYYYMMDD-slug>/`)
 - **Testing & Validation Stack:** `node scripts/install.mjs doctor`, `node scripts/install.mjs build`, Node built-in test runner (`node --test --test-concurrency=1`)
 
 ## High-Level Structure
@@ -15,7 +15,7 @@
 
 ## Key Integrations & External Dependencies
 - **Git:** controle de versão e inspeção de `git diff` pelo `scope-guard`.
-- **Host IDEs:** Antigravity (`~/.gemini/config/plugins/ai-sdlc-kit` ou `.agents/plugins/`), GitHub Copilot (`.github/`), Claude Code (`.claude/` + `.claude-plugin/`).
+- **Host IDEs:** Antigravity (`~/.gemini/config/plugins/ai-sdd-flow` ou `.agents/plugins/`), GitHub Copilot (`.github/`), Claude Code (`.claude/` + `.claude-plugin/`).
 
 ## Quality & Testability Principles
 - **Progressive Disclosure & Token Budgets:** `core/AGENTS.md <= 120` linhas, `SKILL.md` enxutos e `codebase-map.md <= 150` linhas, validados deterministicamente pelo `doctor`.

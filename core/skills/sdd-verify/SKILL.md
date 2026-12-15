@@ -1,10 +1,10 @@
 ---
-name: sdlc-verify
+name: sdd-verify
 description: >-
   Auditoria pos-implementacao: SDD Light usa reviewer unico; SDD Full combina scope-guard (fast), testes completos e reviewer.
 ---
 
-# Skill: `sdlc-verify` (Scope Guard, QA & Independent Review)
+# Skill: `sdd-verify` (Scope Guard, QA & Independent Review)
 
 ## Objetivo
 Validar com rigor e baixo viés que a implementação respeita o `plan.md` aprovado, passa em todos os testes/builds e atende a 100% dos `Acceptance Criteria`, calibrando o uso de subagents à trilha do work (`SDD Light` vs. `SDD Full`).
@@ -26,7 +26,7 @@ Execute os **Final Verification Commands** definidos em `plan.md` (suíte comple
 - **Se `SDD Full` (`> 5` arquivos ou mudança estrutural):**
   1. Delegue ao **`scope-guard`** (`model_tier: fast`) passando `spec.md`, `plan.md` e o diff real do Git:
      - Se `FAIL` por **Critical Scope Drift**: reverta mudanças fora de escopo ou consulte o usuário.
-     - Se `FAIL` por **Missing Acceptance Criteria**: retorne para `sdlc-implement` para fechar o gap com teste.
+     - Se `FAIL` por **Missing Acceptance Criteria**: retorne para `sdd-implement` para fechar o gap com teste.
   2. Delegue ao **`reviewer`** (`model_tier: reasoning`) em contexto limpo para auditar qualidade dos testes, bugs sutis, edge cases, segurança e manutenibilidade.
 
 **Tratamento de Findings:**
@@ -37,4 +37,4 @@ Execute os **Final Verification Commands** definidos em `plan.md` (suíte comple
 Apresente ao usuário um resumo objetivo contendo:
 - Veredito do `scope-guard` (em `SDD Full`) e do `reviewer` (e itens corrigidos)
 - Resultado real dos testes/build/lint
-- Marque `T-FINAL` como `[x]` em `## Tasks` de `plan.md` e sinalize que está pronto para **`sdlc-ship`**.
+- Marque `T-FINAL` como `[x]` em `## Tasks` de `plan.md` e sinalize que está pronto para **`sdd-ship`**.

@@ -40,7 +40,7 @@ function parseSkillDescription(markdown) {
   return desc.trim();
 }
 
-describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Tracking", () => {
+describe("ai-sdd-flow — Token Efficiency, SDD Light, Unified Plan & Model Tracking", () => {
   it("AC-01: core/AGENTS.md <= 3200 chars with 3 tracks and all gates; all 9 skill descriptions <= 140 chars", () => {
     const { content, lines } = readLines("core/AGENTS.md");
     assert.ok(lines.length <= 120, `core/AGENTS.md has ${lines.length} lines (budget <= 120)`);
@@ -107,20 +107,20 @@ describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Trac
     }
   });
 
-  it("AC-03: sdlc-plan and sdlc-verify support SDD Light (single reviewer, no separate scope-guard/architect)", () => {
-    const planSkill = readLines("core/skills/sdlc-plan/SKILL.md");
-    assert.ok(planSkill.lines.length <= 100, `sdlc-plan has ${planSkill.lines.length} lines`);
+  it("AC-03: sdd-plan and sdd-verify support SDD Light (single reviewer, no separate scope-guard/architect)", () => {
+    const planSkill = readLines("core/skills/sdd-plan/SKILL.md");
+    assert.ok(planSkill.lines.length <= 100, `sdd-plan has ${planSkill.lines.length} lines`);
     assert.match(planSkill.content, /SDD Light[\s\S]*dispensa `spec\.md` separado e `architect`/i);
 
-    const verifySkill = readLines("core/skills/sdlc-verify/SKILL.md");
-    assert.ok(verifySkill.lines.length <= 100, `sdlc-verify has ${verifySkill.lines.length} lines`);
+    const verifySkill = readLines("core/skills/sdd-verify/SKILL.md");
+    assert.ok(verifySkill.lines.length <= 100, `sdd-verify has ${verifySkill.lines.length} lines`);
     assert.match(verifySkill.content, /SDD Light[\s\S]*Dispense `scope-guard` separado/i);
     assert.match(verifySkill.content, /1 única chamada[\s\S]*reviewer[\s\S]*Target Files/i);
     assert.match(verifySkill.content, /SDD Full[\s\S]*scope-guard[\s\S]*reviewer/i);
   });
 
-  it("AC-04: sdlc-session, sdlc-spec, sdlc-plan, and sdlc-implement adopt Milestone Flush and stay <= 100 lines", () => {
-    for (const skill of ["sdlc-session", "sdlc-spec", "sdlc-plan", "sdlc-implement"]) {
+  it("AC-04: sdd-session, sdd-spec, sdd-plan, and sdd-implement adopt Milestone Flush and stay <= 100 lines", () => {
+    for (const skill of ["sdd-session", "sdd-spec", "sdd-plan", "sdd-implement"]) {
       const { content, lines } = readLines(`core/skills/${skill}/SKILL.md`);
       assert.ok(lines.length <= 100, `${skill}/SKILL.md has ${lines.length} lines (budget <= 100)`);
       assert.match(content, /Milestone Flush|em lote/i, `${skill}/SKILL.md must specify Milestone Flush`);
@@ -162,15 +162,15 @@ describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Trac
 
     assert.equal(fs.existsSync(path.join(ROOT, "dist/antigravity/templates/tasks.md")), false);
     assert.equal(
-      fs.existsSync(path.join(ROOT, "dist/antigravity/skills/sdlc-init/references/templates/tasks.md")),
+      fs.existsSync(path.join(ROOT, "dist/antigravity/skills/sdd-init/references/templates/tasks.md")),
       false
     );
     assert.equal(
-      fs.existsSync(path.join(ROOT, "dist/copilot/.github/skills/sdlc-init/references/templates/tasks.md")),
+      fs.existsSync(path.join(ROOT, "dist/copilot/.github/skills/sdd-init/references/templates/tasks.md")),
       false
     );
     assert.equal(
-      fs.existsSync(path.join(ROOT, "dist/claude-code/.claude/skills/sdlc-init/references/templates/tasks.md")),
+      fs.existsSync(path.join(ROOT, "dist/claude-code/.claude/skills/sdd-init/references/templates/tasks.md")),
       false
     );
 
@@ -181,7 +181,7 @@ describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Trac
     assert.equal(distClaude.version, srcAgy.version);
   });
 
-  it("AC-07: session.md template (< 55 lines header) and sdlc-session track Orchestrator & Subagents models", () => {
+  it("AC-07: session.md template (< 55 lines header) and sdd-session track Orchestrator & Subagents models", () => {
     const { content, lines } = readLines("core/templates/session.md");
     const logIdx = lines.findIndex((l) => l.startsWith("## Interaction Log"));
     assert.ok(logIdx > 0 && logIdx + 1 <= 55, `## Interaction Log must start <= line 55 (found ${logIdx + 1})`);
@@ -190,7 +190,7 @@ describe("ai-sdlc-kit — Token Efficiency, SDD Light, Unified Plan & Model Trac
     assert.match(content, /Subagents & Models/);
     assert.match(content, /Models Used \(Orchestrator & Subagents\)/);
 
-    const sessionSkill = readText("core/skills/sdlc-session/SKILL.md");
+    const sessionSkill = readText("core/skills/sdd-session/SKILL.md");
     assert.match(sessionSkill, /Orchestrator \(Platform \/ Model\)/);
     assert.match(sessionSkill, /Subagents & Models/);
     assert.match(sessionSkill, /Models Used \(Orchestrator & Subagents\)/);

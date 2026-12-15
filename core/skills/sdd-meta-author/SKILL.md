@@ -1,13 +1,13 @@
 ---
-name: sdlc-meta-author
+name: sdd-meta-author
 description: >-
-  Diretrizes para criar ou evoluir skills, agents e rules no ai-sdlc-kit com Progressive Disclosure, portabilidade e economia de tokens.
+  Diretrizes para criar ou evoluir skills, agents e rules no ai-sdd-flow com Progressive Disclosure, portabilidade e economia de tokens.
 ---
 
-# Skill: `sdlc-meta-author` (Governance for Skills, Agents & Rules)
+# Skill: `sdd-meta-author` (Governance for Skills, Agents & Rules)
 
 ## Objetivo
-Garantir que toda nova customização (skill, agent ou rule) siga o padrão do `ai-sdlc-kit` sem inflar o contexto nem acoplar a uma única IDE ou modelo.
+Garantir que toda nova customização (skill, agent ou rule) siga o padrão do `ai-sdd-flow` sem inflar o contexto nem acoplar a uma única IDE ou modelo.
 
 ## Regras de Arquitetura para Novas Customizações
 
@@ -26,7 +26,7 @@ Garantir que toda nova customização (skill, agent ou rule) siga o padrão do `
 - **Nunca hardcode nomes comerciais de modelos no `core/`** — use sempre `model_tier: fast | balanced | reasoning` e deixe o mapeamento nos `adapters/*/model-map.json`.
 - Mantenha o padrão de idioma: explicações em **Português (PT-BR)**, nomes de arquivos/pastas/skills/agents/conceitos técnicos em **Inglês**.
 
-### 4. Checklist ao Publicar no `ai-sdlc-kit`
+### 4. Checklist ao Publicar no `ai-sdd-flow`
 - [ ] Nome em `kebab-case` (Inglês) sem colisão com skills/agents existentes.
 - [ ] Frontmatter YAML válido (`name` e `description`; em agents, incluir `model_tier` e `read_only`).
 - [ ] Rodar `node scripts/install.mjs build` e `node scripts/install.mjs doctor`.
