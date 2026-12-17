@@ -30,9 +30,9 @@ Padronizar o ciclo completo de engenharia assistida por IA para que qualquer dem
 | :--- | :--- |
 | **Economia de Tokens** | `AGENTS.md` ultra-enxuto (< 120 linhas), *Progressive Disclosure* nas skills, `codebase-map.md` compacto (< 150 linhas), `Target Files` explícitos no plano, testes escopados e **Model Tiering** (`fast` para exploração/checagem de escopo, `reasoning` só onde precisa). |
 | **Continuidade Real de Sessão** | Cada trabalho gera um `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* no topo + `Interaction Log` *append-only* no rodapé com prompts/respostas literais do usuário e perguntas objetivas da IA). Na retomada (`resume`), o agente lê só o cabeçalho (`linhas 1–55`) para economizar tokens. |
-| **Autonomia com Controle** | **Modo Interativo** na concepção (`sdd-spec` + `sdd-plan`) → **Approval Gate** obrigatório → **Modo Autônomo** na execução (`sdd-implement`) auditado por um **`scope-guard`** independente contra o `git diff`. |
+| **Autonomia com Controle** | **Modo Interativo** na concepção (`sdd-spec` + `sdd-plan`) → **Approval Gate** obrigatório (onde você escolhe a **`Base Branch`** e o **`Execution Mode`**: `Autonomous` ou `Supervised`) → execução em `sdd-implement` auditada por um **`scope-guard`** independente contra o `git diff`. |
 | **Qualidade Testável (`AI-TDD`)** | Todo `Acceptance Criterion` nasce com estratégia de verificação. A IA segue **Test → Implement → Verify** e nunca marca uma task concluída sem evidência real de execução. |
-| **Zero Poluição e Proteção da `main`** | Documentação viva (`docs/project/`, `docs/adr/`) fica versionada; `.ai-works/` fica no `.gitignore` (com archive opcional). Nenhum commit vai direto para `main`/`master` — o agente cria automaticamente `feature/<slug>` ou `hotfix/<slug>` e integra via **Pull Request**. |
+| **Zero Poluição, PR Automático e Docs Vivas** | Documentação viva (`docs/project/`, `docs/adr/`) fica versionada e revisada junto com o `README.md` no `sdd-ship`; `.ai-works/` fica no `.gitignore` (com archive opcional). Nenhum commit vai direto para `main`/`master` (nem para a `Base Branch` escolhida) — o agente sincroniza a base, cria `feature/<slug>` ou `hotfix/<slug>` e, em modo `Autonomous`, abre o **Pull Request** automaticamente via `gh pr create`. |
 | **Portabilidade Multi-IDE** | Uma única fonte de verdade (`core/`) compilada para **Antigravity** (plugin nativo), **GitHub Copilot** (`.github/`) e **Claude Code** (adaptador mínimo customizável). |
 
 ---
@@ -41,7 +41,7 @@ Padronizar o ciclo completo de engenharia assistida por IA para que qualquer dem
 
 O kit opera em **três trilhas** para evitar burocracia e economizar tokens:
 
-- **`Fast-Track` (`<= 2` arquivos, baixo risco):** ajuste simples/bugfix isolado → confirmar entendimento, criar branch `hotfix/*`/`feature/*`, alterar com escopo mínimo, testar e abrir PR (sem `.ai-works/` nem subagents).
+- **`Fast-Track` (`<= 2` arquivos, baixo risco):** ajuste simples/bugfix isolado → confirmar entendimento, criar branch `hotfix/*`/`feature/*`, alterar com escopo mínimo, testar, revisar `README.md`/`docs/` se alterar uso/comandos/config e abrir PR (sem `.ai-works/` nem subagents).
 - **`SDD Light` (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` unificado (`Scope`, `AC-XX`, `Target Files` e `Tasks`) + `session.md`, mantendo **Approval Gate** e usando apenas **1** subagent (`reviewer`) no `sdd-verify`.
 - **`SDD Full` (`> 5` arquivos ou mudança arquitetural):** fluxo completo:
 
@@ -134,11 +134,11 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 | **`sdd-setup`** | Verifica pré-requisitos, instala runtimes ausentes (com confirmação), roda `doctor` e instala adaptadores. |
 | **`sdd-init`** | Bootstrap SDD de projetos novos (*greenfield*) ou existentes (*brownfield*) + `codebase-map.md`. |
 | **`sdd-spec`** | Modo interativo de concepção: entrevista estruturada + `spec.md` com `Acceptance Criteria` testáveis. |
-| **`sdd-plan`** | Design técnico (`plan.md` unificado com `Target Files` e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório. |
-| **`sdd-implement`** | Execução autônoma dentro do plano aprovado com **AI-TDD** e testes escopados. |
+| **`sdd-plan`** | Design técnico (`plan.md` unificado com `Target Files` e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório (definindo `Base Branch` e `Execution Mode`: `Autonomous` ou `Supervised`). |
+| **`sdd-implement`** | Execução dentro do plano aprovado com **AI-TDD**, sync seguro com `origin/<base-branch>`, criação de branch isolada e testes escopados. |
 | **`sdd-session`** | *Save-game* (`checkpoint`), retomada econômica (`resume` linhas `1–55`), *Milestone Flush* no `Interaction Log` e `close` com métricas, modelos usados e archive. |
 | **`sdd-verify`** | Verificação independente calibrada pela trilha: `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
-| **`sdd-ship`** | Proteção da `main` (`feature/*`/`hotfix/*` + PR), gate obrigatório `scan-secrets`, resumo de PR/commit, docs vivas e `close`. |
+| **`sdd-ship`** | Proteção da `Base Branch`/`main` (`feature/*`/`hotfix/*`), gate obrigatório `scan-secrets`, revisão obrigatória de `README.md` e `docs/`, sync + PR automático (`gh pr create` em `Autonomous`) e `close`. |
 | **`sdd-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
 
 ### Agents (`core/agents/`) e `Model Tiering`
