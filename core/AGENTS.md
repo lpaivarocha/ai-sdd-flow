@@ -6,7 +6,7 @@ Metodologia **AI-SDD (Spec-Driven Development)** previsível, testável e econô
 - Explicações, planos e docs em **PT-BR**; código, commits, arquivos, skills, agents e conceitos técnicos em **Inglês**.
 
 ## 2. Triagem (3 Trilhas)
-- **Fast-Track (`<= 2` arquivos, baixo risco):** confirmar → branch `hotfix/<slug>`/`feature/<slug>` → ajuste mínimo + teste → `scan-secrets` → PR (sem `.ai-works/` nem subagents).
+- **Fast-Track (`<= 2` arquivos, baixo risco):** confirmar → branch `hotfix/<slug>`/`feature/<slug>` → ajuste mínimo + teste → revisar docs/README se mudar uso/comandos/config → `scan-secrets` → PR (sem `.ai-works/` nem subagents).
 - **SDD Light (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` (`Scope`, `AC-XX`, `Target Files`, `Tasks`) + `session.md` → **Approval Gate** → `sdd-implement` → `sdd-verify` (só `reviewer`) → `sdd-ship`.
 - **SDD Full (`> 5` arquivos ou mudança estrutural):** `sdd-init` (se faltar) → `sdd-spec` → `sdd-plan` (`Tasks` em `plan.md`) → **Approval Gate** → `sdd-implement` → `sdd-verify` (`scope-guard` + `reviewer`) → `sdd-ship`.
 

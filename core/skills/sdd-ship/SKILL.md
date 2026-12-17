@@ -24,10 +24,12 @@ Antes de preparar qualquer commit/PR ou encerrar o work:
    - Informe ao usuário cada ocorrência (`arquivo:linha` + tipo detectado) com o **valor sensível mascarado** (nunca exiba a senha/chave inteira em texto aberto).
    - Pergunte explicitamente ao usuário como proceder: **(a)** externalizar para variável de ambiente/remover o valor, **(b)** adicionar o arquivo ao `.gitignore`, ou **(c)** prosseguir por se tratar de falso-positivo/fixture fictícia confirmada. Registre o alerta e a decisão *verbatim* no `## Interaction Log` de `session.md`.
 
-### 2. Atualizar Memória Viva do Projeto (Somente se Necessário)
-Verifique se o work alterou módulos, entrypoints, stack ou comandos principais:
-- Se sim, atualize `docs/project/codebase-map.md` (mantendo **<= 150 linhas**) e `docs/project/architecture.md`.
-- Se um novo `ADR` foi criado em `docs/adr/`, confirme que está com `Status: Accepted`.
+### 2. Revisar Documentação, `README.md` e Memória Viva do Projeto
+Ao concluir qualquer tarefa que altere fluxo de uso, comandos/CLI, configuração, variáveis de ambiente, endpoints, arquitetura ou capacidades visíveis ao usuário, revise obrigatoriamente:
+- **`README.md`:** instruções de setup, comandos, exemplos e capacidades visíveis ao usuário.
+- **Memória viva (`docs/project/`):** `docs/project/overview.md`, `architecture.md` e `codebase-map.md` (mantendo **<= 150 linhas**).
+- **Decisões e guias (`docs/`):** confirme `Status: Accepted` em ADRs criados em `docs/adr/` e atualize eventuais guias técnicos/API afetados.
+- Se não houver impacto relevante em documentação, registre explicitamente: **"Docs revisadas — sem necessidade de atualização"**.
 
 ### 3. Entrega: Commit, Sync com `Base Branch`, Push e Criação do Pull Request
 Monte o **Conventional Commit** (Inglês) e a **PR Description** (PT-BR com termos técnicos em Inglês: resumo, `Acceptance Criteria`, evidências de verificação e riscos). Se o Passo 2 alterou docs, reexecute `scan-secrets` antes do commit. Siga o **`Execution Mode`** de `plan.md` (se ausente, assuma `Supervised`):
