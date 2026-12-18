@@ -108,7 +108,7 @@ function parseFrontmatter(markdown) {
 function renderAgentForPlatform(agentMarkdown, platform, modelMap) {
   const { meta, body } = parseFrontmatter(agentMarkdown);
   const tier = meta.model_tier || "balanced";
-  const mappedModel = modelMap[tier] || modelMap.balanced || "";
+  const mappedModel = modelMap.agent_overrides?.[meta.name] || modelMap[tier] || modelMap.balanced || "";
   const description = (meta.description || "").replace(/"/g, '\\"');
 
   if (platform === "antigravity") {

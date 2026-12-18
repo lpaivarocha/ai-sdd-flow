@@ -20,14 +20,16 @@ Execute os **Final Verification Commands** definidos em `plan.md` (suíte comple
 - Se algum comando falhar, corrija e re-execute até ficar 100% verde.
 
 ### 3. Auditoria Independente (Calibrada por Trilha)
+- **Regra Anti-Telefone Sem Fio:** nunca substitua `spec.md`, `plan.md` ou `git diff` por resumos ao delegar — passe os caminhos para leitura direta no disco; em divergência, **o disco vence**.
+- **Cross-Family Review (Recomendado):** sempre que a IDE suportar, configure `agent_overrides.reviewer` no `model-map.json` do adaptador para usar uma família de modelo diferente da do implementador.
 - **Se `SDD Light` (`<= 5` arquivos, sem mudança estrutural):**
   - **Dispense `scope-guard` separado** para economizar tokens.
-  - Delegue em **1 única chamada** ao agent **`reviewer`** (`model_tier: reasoning`) passando `plan.md` (que já contém `Scope`, `AC-XX`, `Target Files` e `Tasks`) + diff real do Git, pedindo para auditar **escopo (`Target Files`), aderência aos ACs, qualidade real dos testes (AI-TDD), bugs, edge cases e segurança**.
+  - Delegue em **1 única chamada** ao agent **`reviewer`** (`model_tier: reasoning`) apontando para `plan.md` (no disco) + diff real do Git, pedindo para auditar **escopo (`Target Files`), aderência aos ACs, qualidade real dos testes (AI-TDD), bugs, edge cases e segurança**.
 - **Se `SDD Full` (`> 5` arquivos ou mudança estrutural):**
-  1. Delegue ao **`scope-guard`** (`model_tier: fast`) passando `spec.md`, `plan.md` e o diff real do Git:
+  1. Delegue ao **`scope-guard`** (`model_tier: fast`) apontando para `spec.md`, `plan.md` e o diff real do Git:
      - Se `FAIL` por **Critical Scope Drift**: reverta mudanças fora de escopo ou consulte o usuário.
      - Se `FAIL` por **Missing Acceptance Criteria**: retorne para `sdd-implement` para fechar o gap com teste.
-  2. Delegue ao **`reviewer`** (`model_tier: reasoning`) em contexto limpo para auditar qualidade dos testes, bugs sutis, edge cases, segurança e manutenibilidade.
+  2. Delegue ao **`reviewer`** (`model_tier: reasoning`) em contexto limpo. Em mudanças grandes/críticas, acione em paralelo com **Lentes Focadas** somente leitura: `Correctness & Edge Cases`, `Security & Contracts` e `Test Quality & AI-TDD`.
 
 **Tratamento de Findings:**
 - Corrija todos os itens `Blocker` e `Major` encontrados, revalidando os testes após a correção.

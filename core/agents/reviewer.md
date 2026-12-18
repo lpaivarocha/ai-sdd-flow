@@ -19,6 +19,8 @@ Fornecer uma segunda opinião crítica, sem viés da sessão de implementação,
 5. **Maintainability:** código simples, nomes em inglês consistentes com o projeto, sem código morto ou complexidade acidental.
 
 ## Regras de Operação
+- **Fonte Original no Disco:** leia diretamente `spec.md`/`plan.md` e o `git diff` no disco sem depender de resumos do implementador; em divergência, o disco vence.
+- **Modo Lente Focada (`Lens`):** quando invocado com uma lente específica no `SDD Full` (ex.: *Correctness & Edge Cases*, *Security & Contracts* ou *Test Quality*), avalie **exclusivamente o foco atribuído** com profundidade máxima.
 - **Não edite arquivos.** Produza achados acionáveis com caminho exato e sugestão clara.
 - Separe achados por severidade: `Blocker`, `Major`, `Minor`, `Nit`.
 - Responda em **Português (PT-BR)** com termos técnicos em **Inglês**.

@@ -137,7 +137,7 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 | **`sdd-plan`** | Design técnico (`plan.md` unificado com `Target Files`, `UI Mockup Reference` opcional e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório (definindo `Base Branch` e `Execution Mode`: `Autonomous` ou `Supervised`). |
 | **`sdd-implement`** | Execução dentro do plano aprovado com **AI-TDD**, sync seguro com `origin/<base-branch>`, criação de branch isolada e testes escopados. |
 | **`sdd-session`** | *Save-game* (`checkpoint`), retomada econômica (`resume` linhas `1–55`), *Milestone Flush* no `Interaction Log` e `close` com métricas, modelos usados e archive. |
-| **`sdd-verify`** | Verificação independente calibrada pela trilha: `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
+| **`sdd-verify`** | Verificação independente calibrada pela trilha (regra Anti-Telefone Sem Fio): `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`, com suporte a **Lentes Focadas** e **Cross-Family Review** via `agent_overrides`). |
 | **`sdd-ship`** | Proteção da `Base Branch`/`main` (`feature/*`/`hotfix/*`), gate obrigatório `scan-secrets`, revisão obrigatória de `README.md` e `docs/`, sync + PR automático (`gh pr create` em `Autonomous`) e `close`. |
 | **`sdd-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
 
@@ -146,8 +146,8 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 | :--- | :--- | :--- |
 | **`explorer`** | `fast` | Mapeia repositórios *brownfield* e devolve síntese compacta sem poluir o contexto principal. |
 | **`scope-guard`** | `fast` | Audita `git diff` contra `spec.md` e `plan.md`, detectando `Scope Drift` e critérios faltantes. |
-| **`architect`** | `reasoning` | Analisa trade-offs, propõe `Target Files`, estratégia de testabilidade e ADRs. |
-| **`reviewer`** | `reasoning` | Executa `Code Review` independente (bugs, segurança, edge cases, qualidade real dos testes). |
+| **`architect`** | `reasoning` | Compara 2–3 caminhos (incluindo *"não construir / reusar"*), expõe a premissa mais arriscada, propõe `Target Files` e ADRs. |
+| **`reviewer`** | `reasoning` | Executa `Code Review` independente lendo direto do disco (suporta **Lentes Focadas** no `SDD Full` e *Cross-Family* via `agent_overrides` no `model-map.json`). |
 
 ---
 

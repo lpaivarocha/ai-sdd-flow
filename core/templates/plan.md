@@ -32,8 +32,8 @@ Resumo objetivo da arquitetura e estratégia de implementação.
 ## Tasks (Checklist Executável)
 > Execute em ordem, aplicando **AI-TDD** (Test → Implement → Verify) e marcando `[x]` somente após evidência real.
 
-- [ ] **T-01** — `<descrição curta>` (`Covers: AC-01` | `Target: <arquivos>` | `Verify: <teste>`)
-- [ ] **T-02** — `<descrição curta>` (`Covers: AC-02` | `Target: <arquivos>` | `Verify: <teste>`)
+- [ ] **T-01** — `<descrição curta>` (`Covers: AC-01` | `Deps: none` | `Target: <arquivos>` | `Verify: <teste>`)
+- [ ] **T-02** — `<descrição curta>` (`Covers: AC-02` | `Deps: T-01` | `Target: <arquivos>` | `Verify: <teste>`)
 - [ ] **T-FINAL** — Rodar `sdd-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
 
 ## Risks & Mitigations
