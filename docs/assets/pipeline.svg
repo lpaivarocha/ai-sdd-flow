@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 110" width="640" height="110" role="img" aria-label="AI SDD Flow pipeline: Discovery, Approval, Implement, Verify and Ship">
+  <defs>
+    <style>
+      .title { font: 600 12px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; fill: #f1f5f9; }
+      .sub { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #94a3b8; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="640" height="110" rx="12" fill="#0f172a" />
+
+  <!-- 1. Discovery -->
+  <rect x="10" y="30" width="112" height="50" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+  <text x="66" y="52" text-anchor="middle" class="title">1. Discovery</text>
+  <text x="66" y="68" text-anchor="middle" class="sub">spec + plan</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="122" y1="55" x2="144" y2="55" stroke="#64748b" stroke-width="1.5" />
+  <polygon points="144,50 152,55 144,60" fill="#64748b" />
+
+  <!-- 2. Approval -->
+  <rect x="154" y="30" width="114" height="50" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="211" y="52" text-anchor="middle" class="title">2. Approval</text>
+  <text x="211" y="68" text-anchor="middle" class="sub">Explicit gate</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="268" y1="55" x2="290" y2="55" stroke="#64748b" stroke-width="1.5" />
+  <polygon points="290,50 298,55 290,60" fill="#64748b" />
+
+  <!-- 3. Implement -->
+  <rect x="300" y="30" width="114" height="50" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+  <text x="357" y="52" text-anchor="middle" class="title">3. Implement</text>
+  <text x="357" y="68" text-anchor="middle" class="sub">AI-TDD</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="414" y1="55" x2="436" y2="55" stroke="#64748b" stroke-width="1.5" />
+  <polygon points="436,50 444,55 436,60" fill="#64748b" />
+
+  <!-- 4. Verify & Ship -->
+  <rect x="446" y="30" width="184" height="50" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5" />
+  <text x="538" y="52" text-anchor="middle" class="title">4. Verify &amp; Ship</text>
+  <text x="538" y="68" text-anchor="middle" class="sub">scope-guard · reviewer · PR</text>
+</svg>
