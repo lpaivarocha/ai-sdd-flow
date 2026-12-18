@@ -2,7 +2,7 @@
   "name": "ai-sdd-flow",
   "displayName": "AI SDD Flow",
   "description": "Spec-Driven Development (SDD) workflow with interactive conception, Approval Gate, AI-TDD, Scope Guard, Model Tiering, and cross-session continuity.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "lpaivarocha",
   "repository": "https://github.com/lpaivarocha/ai-sdd-flow",
   "suggestedPrompts": [
