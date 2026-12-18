@@ -3,6 +3,7 @@
 - **Work ID:** `<YYYYMMDD-slug>`
 - **Track:** `SDD Light` | `SDD Full`
 - **Spec Reference:** `./spec.md` *(ou `Inline (SDD Light)`)*
+- **UI Mockup Reference:** `None` *(ou `./scratch/mockup-<tela>.html` aprovado)*
 - **Base Branch:** `main` *(ou branch base escolhida pelo usuário)*
 - **Execution Mode:** `Autonomous` | `Supervised`
 - **Approval Status:** `Pending Approval` | `Approved`

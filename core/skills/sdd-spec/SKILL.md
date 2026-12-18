@@ -42,6 +42,7 @@ Preencha `.ai-works/<YYYYMMDD-slug>/spec.md` seguindo o template `spec.md` (em `
 - A seção `Out of Scope` está explícita (ela será auditada depois pelo `scope-guard`).
 - Todas as decisões tomadas na conversa estão registradas em `Open Questions Resolved`.
 
-### 5. Checkpoint com o Usuário
-- Apresente um resumo objetivo da `spec.md` (linkando o arquivo) e pergunte se está completa ou precisa de ajustes.
+### 5. Checkpoint com o Usuário (e Mockup HTML Opcional para UI)
+- **Novas telas / redesign de UI (opcional):** se a demanda criar ou redesenhar telas de frontend e ainda não houver Figma/print fechado, sugira (sem bloquear) validar um **protótipo HTML estático** em `.ai-works/<YYYYMMDD-slug>/scratch/mockup-<tela>.html` seguindo `sdd-plan/references/ui-mockup-guide.md` (estados `default / loading / empty / error`) antes de fechar o plano.
+- Apresente um resumo objetivo da `spec.md` (linkando o arquivo e eventual mockup) e pergunte se está completa ou precisa de ajustes.
 - Só avance para `sdd-plan` após o usuário confirmar a spec (ou pedir para seguir direto para o plano).

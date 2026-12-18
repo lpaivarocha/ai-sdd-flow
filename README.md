@@ -133,8 +133,8 @@ node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-
 | :--- | :--- |
 | **`sdd-setup`** | Verifica pré-requisitos, instala runtimes ausentes (com confirmação), roda `doctor` e instala adaptadores. |
 | **`sdd-init`** | Bootstrap SDD de projetos novos (*greenfield*) ou existentes (*brownfield*) + `codebase-map.md`. |
-| **`sdd-spec`** | Modo interativo de concepção: entrevista estruturada + `spec.md` com `Acceptance Criteria` testáveis. |
-| **`sdd-plan`** | Design técnico (`plan.md` unificado com `Target Files` e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório (definindo `Base Branch` e `Execution Mode`: `Autonomous` ou `Supervised`). |
+| **`sdd-spec`** | Modo interativo de concepção: entrevista estruturada, sugestão opcional de protótipo HTML em `scratch/` para novas telas de UI e `spec.md` com `Acceptance Criteria` testáveis. |
+| **`sdd-plan`** | Design técnico (`plan.md` unificado com `Target Files`, `UI Mockup Reference` opcional e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório (definindo `Base Branch` e `Execution Mode`: `Autonomous` ou `Supervised`). |
 | **`sdd-implement`** | Execução dentro do plano aprovado com **AI-TDD**, sync seguro com `origin/<base-branch>`, criação de branch isolada e testes escopados. |
 | **`sdd-session`** | *Save-game* (`checkpoint`), retomada econômica (`resume` linhas `1–55`), *Milestone Flush* no `Interaction Log` e `close` com métricas, modelos usados e archive. |
 | **`sdd-verify`** | Verificação independente calibrada pela trilha: `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`). |
