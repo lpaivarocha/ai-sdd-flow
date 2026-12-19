@@ -1,6 +1,5 @@
 # AI SDD Flow (`ai-sdd-flow`)
 
-> **Chega de projetos guiados por prompts aleatórios.**  
 > O `ai-sdd-flow` é um plugin independente de modelo e multiplataforma para **SDD (Spec-Driven Development) com IA**, combinando **AI-TDD**, **Scope Guard**, **Model Tiering** e **Session Continuity**.
 
 ---
