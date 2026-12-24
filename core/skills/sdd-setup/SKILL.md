@@ -1,63 +1,63 @@
 ---
 name: sdd-setup
 description: >-
-  Verifica pre-requisitos (Git/Node), roda doctor/build, instala o plugin (Antigravity/Copilot/Claude) e configura archiveRepo.
+  Checks prerequisites (Git/Node), runs doctor/build, installs the plugin (Antigravity/Copilot/Claude), and configures archiveRepo.
 ---
 
 # Skill: `sdd-setup` (Prerequisites, Install & Doctor)
 
-## Objetivo
-Garantir que o ambiente local possua todos os pré-requisitos necessários, instalar os adaptadores escolhidos do `ai-sdd-flow` e validar que tudo está operacional.
+## Objective
+Verify local environment prerequisites, install selected `ai-sdd-flow` adapters, and confirm the plugin is operational.
 
-## Quando Ativar
-- Primeira vez após clonar `ai-sdd-flow`.
-- Ao atualizar o repositório e querer republicar o plugin localmente.
-- Ao diagnosticar por que skills, rules ou agents não estão carregando.
+## When to Activate
+- First time after cloning `ai-sdd-flow`.
+- After updating the repository to republish the plugin locally.
+- When troubleshooting why skills, rules, or agents fail to load.
 
-## Passo a Passo
+## Steps
 
-### 1. Diagnóstico de Pré-Requisitos (`Environment Check`)
-Verifique o sistema operacional e a disponibilidade dos runtimes básicos:
+### 1. Environment Check
+Inspect the OS and required runtimes:
 - **Git** (`git --version`)
-- **Node.js >= 18** (`node --version`) — necessário para executar `scripts/install.mjs` (zero dependências externas).
-- **Runtimes adicionais** (ex.: **Python 3**): verifique somente se o projeto ou scripts customizados adicionados pelo usuário exigirem.
+- **Node.js >= 18** (`node --version`) — required to run `scripts/install.mjs` (zero external dependencies).
+- **Additional runtimes** (e.g., **Python 3**): check only if required by custom user scripts or target projects.
 
-Se algum pré-requisito estiver ausente:
-1. Informe claramente o que falta e **peça confirmação** antes de instalar na máquina.
-2. Após confirmação, use o gerenciador de pacotes nativo do SO:
-   - **Windows:** `winget install --id OpenJS.NodeJS.LTS -e` / `winget install --id Git.Git -e` / `winget install --id Python.Python.3.12 -e`
-   - **macOS:** `brew install node git` (ou `python`)
+If any prerequisite is missing:
+1. Report clearly what is missing and **ask for confirmation** before installing.
+2. After confirmation, use the native OS package manager:
+   - **Windows:** `winget install --id OpenJS.NodeJS.LTS -e` / `winget install --id Git.Git -e`
+   - **macOS:** `brew install node git`
    - **Linux (Debian/Ubuntu):** `sudo apt-get update && sudo apt-get install -y nodejs git`
-3. Revalide com `--version` após a instalação.
+3. Re-verify with `--version`.
 
-### 2. Executar o `doctor` do Kit
-Na raiz do repositório `ai-sdd-flow`, execute:
+### 2. Run Kit `doctor`
+From the `ai-sdd-flow` repository root, run:
 ```bash
 node scripts/install.mjs doctor
 ```
-Analise a saída para confirmar caminhos de instalação (ex.: `~/.gemini/config/plugins/` para Antigravity) e integridade do `core/`.
+Verify installation paths (e.g., `~/.gemini/config/plugins/` for Antigravity) and `core/` integrity.
 
-### 3. Alinhar Plataformas e Preferências com o Usuário
-Confirme rapidamente:
-1. Quais plataformas instalar agora:
-   - **Antigravity** (recomendado: global `--global` em `~/.gemini/config/plugins/ai-sdd-flow`, ou local `--target <projeto>/.agents/plugins/ai-sdd-flow`).
-   - **GitHub Copilot** (aplicado em um projeto específico: `--target <caminho-do-projeto>`).
-   - **Claude Code** (adaptador mínimo customizável: `--target <caminho-do-projeto>` ou `dist/claude-code`).
-2. Se deseja configurar um **repositório privado de histórico (`archiveRepo`)** em `~/.ai-sdd-flow.json` para salvar works encerrados fora dos projetos.
+### 3. Confirm Platforms & Preferences
+Confirm briefly with the user:
+1. Target platforms to install now:
+   - **Antigravity** (recommended: global `--global` in `~/.gemini/config/plugins/ai-sdd-flow`, or local `--target <project>` which installs into `<project>/.agents/plugins/ai-sdd-flow`).
+   - **GitHub Copilot** (applied to a specific project: `--target <project-path>`).
+   - **Claude Code** (minimal customizable adapter: `--target <project-path>` or `dist/claude-code`).
+2. Whether to configure a private history repository (`archiveRepo`) in `~/.ai-sdd-flow.json` for archiving closed works.
 
-### 4. Instalar e Validar
-Execute os comandos correspondentes:
+### 4. Build & Install
+Run the corresponding commands:
 ```bash
 node scripts/install.mjs build
 node scripts/install.mjs install antigravity --global
-# Opcional para projetos que usam Copilot ou Claude Code:
-# node scripts/install.mjs install copilot --target <caminho-do-projeto>
-# node scripts/install.mjs install claude --target <caminho-do-projeto>
+# Optional for Copilot or Claude Code projects:
+# node scripts/install.mjs install copilot --target <project-path>
+# node scripts/install.mjs install claude --target <project-path>
 ```
 
-### 5. Checklist de Validação Final
-- [ ] `doctor` passou sem erros.
-- [ ] `plugin.json`, `rules/AGENTS.md`, `skills/` (9 skills) e `agents/` (4 agents) presentes no destino.
-- [ ] Preferência de `archiveRepo` salva (se configurada).
-- [ ] Informe ao usuário que, no Antigravity, o plugin carrega automaticamente a partir do próximo turno (e como aplicar nos projetos Copilot/Claude).
-- [ ] **Dica opcional de Baixo Atrito (`Command Allowlist`):** sugira ao usuário liberar na *Allowlist* da IDE apenas prefixos seguros de leitura/validação (`git status`, `git diff`, `git log`, `git branch --show-current`, `node --test`, `node scripts/install.mjs doctor`, `node scripts/install.mjs scan-secrets`) e bloquear destrutivos na *Denylist* (`git push --force`, `git push -f`, `git reset --hard`) para reduzir prompts de permissão no modo `Autonomous`.
+### 5. Final Verification Checklist
+- [ ] `doctor` passed with 0 errors.
+- [ ] `plugin.json`, `rules/AGENTS.md`, `skills/` (9 skills), and `agents/` (4 agents) exist at the target path.
+- [ ] `archiveRepo` preference saved (if configured).
+- [ ] Inform the user that Antigravity loads the plugin automatically on the next turn (and how to apply Copilot/Claude adapters).
+- [ ] **Optional Low-Friction Tip (`Command Allowlist`):** suggest allowing only safe read/validation command prefixes in the IDE *Allowlist* (`git status`, `git diff`, `git log`, `git branch --show-current`, `node --test`, `node scripts/install.mjs doctor`, `node scripts/install.mjs scan-secrets`) and blocking destructive commands in the *Denylist* (`git push --force`, `git push -f`, `git reset --hard`) to reduce permission prompts in `Autonomous` mode.

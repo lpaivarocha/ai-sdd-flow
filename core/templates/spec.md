@@ -5,28 +5,28 @@
 - **Created At:** `<YYYY-MM-DD>`
 
 ## Problem Statement
-Qual dor ou necessidade este work resolve e por que agora?
+What pain point or need does this work solve, and why now?
 
 ## Scope (In Scope)
 - Item 1
 - Item 2
 
 ## Out of Scope
-- O que explicitamente **NÃO** será feito neste work (proteção contra `Scope Drift`).
+- What will explicitly **NOT** be done in this work (protection against `Scope Drift`).
 
 ## Business Rules & Behavior
-- Regra 1
-- Regra 2
+- Rule 1
+- Rule 2
 
 ## Edge Cases & Error Handling
-- Cenário de borda 1 → comportamento esperado.
-- Cenário de erro 2 → comportamento esperado.
+- Edge case 1 → expected behavior.
+- Error scenario 2 → expected behavior.
 
 ## Acceptance Criteria (Testable / AI-TDD)
 | ID | Acceptance Criterion | Verification Type | How to Verify |
 | :--- | :--- | :--- | :--- |
-| AC-01 | `<comportamento verificável>` | `unit` / `integration` / `contract` / `build` | `<teste ou comando específico>` |
-| AC-02 | `<comportamento verificável>` | `unit` / `integration` / `contract` / `build` | `<teste ou comando específico>` |
+| AC-01 | `<verifiable behavior>` | `unit` / `integration` / `contract` / `build` | `<specific test or command>` |
+| AC-02 | `<verifiable behavior>` | `unit` / `integration` / `contract` / `build` | `<specific test or command>` |
 
 ## Open Questions Resolved
-- Pergunta 1 → Resposta confirmada pelo usuário.
+- Question 1 → User-confirmed answer.

@@ -1,29 +1,30 @@
 # Project Overview
 
 - **Project Name:** `ai-sdd-flow`
-- **Last Updated:** `2026-12-15`
+- **Last Updated:** `2026-12-24`
 
 ## Vision & Objective
-O `ai-sdd-flow` padroniza o ciclo de engenharia de software assistida por IA (**AI-SDD**) através de **Spec-Driven Development (SDD)**, **AI-TDD**, **Scope Guard**, **Model Tiering** e **Session Continuity**. Ele entrega uma fonte única de verdade em Markdown (`core/`) compilada por adaptadores finos para **Antigravity**, **GitHub Copilot** e **Claude Code**, eliminando retrabalho por falta de especificação, perda de contexto entre sessões/IDEs e desperdício de tokens.
+`ai-sdd-flow` standardizes AI-assisted software engineering (**AI-SDD**) through **Spec-Driven Development (SDD)**, **AI-TDD**, **Scope Guard**, **Model Tiering**, and **Session Continuity**. It provides a single Markdown source of truth (`core/`) compiled via thin adapters for **Antigravity**, **GitHub Copilot**, and **Claude Code**, preventing rework from unclear requirements, context loss across sessions/IDEs, and token waste.
 
 ## Target Users / Personas
-- **Software Engineers & Tech Leads:** precisam de previsibilidade, controle de escopo (`Approval Gate` + `scope-guard`) e continuidade de sessão em projetos reais assistidos por IA.
-- **Multi-IDE AI Practitioners:** alternam entre Antigravity, GitHub Copilot e Claude Code sem querer reescrever regras, skills e subagents para cada ferramenta.
+- **Software Engineers & Tech Leads:** need predictability, scope control (`Approval Gate` + `scope-guard`), and session continuity on real AI-assisted projects.
+- **Multi-IDE AI Practitioners:** switch across Antigravity, GitHub Copilot, and Claude Code without rewriting rules, skills, and subagents for each tool.
 
 ## Core Capabilities (In Scope)
-- Triagem automática `Fast-Track` vs. `SDD Full` com `Intake Gate` para prompts espontâneos.
-- Fluxo SDD ponta a ponta (`sdd-init`, `sdd-spec`, `sdd-plan`, `sdd-implement`, `sdd-session`, `sdd-verify`, `sdd-ship`, `sdd-setup`, `sdd-meta-author`).
-- Subagents especializados com `model_tier` abstrato (`explorer`, `scope-guard`, `architect`, `reviewer`).
-- Continuidade entre sessões e IDEs via `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* compacto no topo + `Interaction Log` *append-only* no rodapé) com métricas e archive opcional.
-- Gate obrigatório de segurança pré-commit (`scan-secrets`) ao finalizar works, bloqueando vazamento de senhas, tokens, chaves privadas ou `.env` e consultando o usuário.
-- CLI zero-dependency em Node.js ESM (`scripts/install.mjs`) para `doctor`, `build`, `install`, `config`, `archive` e `scan-secrets`.
+- Automatic 3-track triage (`Fast-Track`, `SDD Light`, `SDD Full`) with `Intake Gate` for spontaneous prompts.
+- End-to-end SDD lifecycle (`sdd-init`, `sdd-spec`, `sdd-plan`, `sdd-implement`, `sdd-session`, `sdd-verify`, `sdd-ship`, `sdd-setup`, `sdd-meta-author`).
+- Specialized subagents with abstract `model_tier` (`explorer`, `scope-guard`, `architect`, `reviewer`), supporting Focused Lenses and optional *Cross-Family Review* (`agent_overrides`).
+- Cross-session and cross-IDE continuity via `.ai-works/<YYYYMMDD-slug>/session.md` (compact save-game header + append-only `Interaction Log`) with metrics and optional archiving.
+- Optional self-contained static HTML UI mockups in `.ai-works/<work>/scratch/` during Discovery.
+- Mandatory pre-commit secret scan (`scan-secrets`) and living docs/`README.md` review gate before shipping.
+- Zero-dependency Node.js ESM CLI (`scripts/install.mjs`) for `doctor`, `build`, `install`, `config`, `archive`, and `scan-secrets`.
 
 ## Explicit Non-Goals (Out of Scope)
-- Acoplar o `core/` a um único modelo comercial ou tool proprietária de uma IDE.
-- Introduzir dependências externas (`npm install` / `node_modules`) para o funcionamento básico do CLI.
-- Versionar rascunhos e logs de sessão (`.ai-works/`) dentro do Git dos projetos-alvo.
+- Coupling `core/` to a single commercial model or IDE-proprietary tool.
+- Requiring external npm dependencies (`npm install` / `node_modules`) for the core CLI.
+- Committing local work drafts and session logs (`.ai-works/`) into target repositories.
 
 ## Key Constraints
-- `core/AGENTS.md` deve permanecer sempre abaixo de **120 linhas**.
-- `docs/project/codebase-map.md` deve permanecer abaixo de **150 linhas**.
-- Convenção de idioma: explicações e documentação em **Português (PT-BR)**; código, nomes de arquivos, pastas, skills, agents e conceitos técnicos em **Inglês**.
+- `core/AGENTS.md` must stay under **120 lines**.
+- `docs/project/codebase-map.md` must stay under **150 lines**.
+- Language convention: repository and `core/` written in concise, LLM-first **English**; agents respond and write user-facing specs/plans in the **user's prompt language** (default: English).

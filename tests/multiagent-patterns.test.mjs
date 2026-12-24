@@ -32,26 +32,26 @@ describe("ai-sdd-flow — Evidence-Based Multiagent Patterns (v2.2.0)", () => {
       assert.ok(lines.length <= 100, `${relPath} has ${lines.length} lines (budget <= 100)`);
       assert.match(
         content,
-        /disco|diretamente.*arquivo|fonte original/i,
+        /from disk|on disk|disk wins/i,
         `${relPath} must require reading original files from disk`
       );
     }
 
-    assert.match(readText("core/skills/sdd-plan/SKILL.md"), /nunca substitua.*resumos|Anti-Telefone Sem Fio/i);
-    assert.match(readText("core/skills/sdd-verify/SKILL.md"), /disco vence|Anti-Telefone Sem Fio/i);
+    assert.match(readText("core/skills/sdd-plan/SKILL.md"), /never replace artifacts with summaries|Anti-Telephone Rule/i);
+    assert.match(readText("core/skills/sdd-verify/SKILL.md"), /disk wins|Anti-Telephone Rule/i);
   });
 
   it("AC-02: Focused Review Lenses supported in reviewer.md and sdd-verify (SDD Full only, SDD Light stays single call)", () => {
     const reviewer = readText("core/agents/reviewer.md");
-    assert.match(reviewer, /Lente Focada|Lens/i);
-    assert.match(reviewer, /exclusivamente.*foco|foco atribuído/i);
+    assert.match(reviewer, /Focused Lens Mode|Lens/i);
+    assert.match(reviewer, /exclusively the assigned focus/i);
 
     const verify = readText("core/skills/sdd-verify/SKILL.md");
-    assert.match(verify, /Lentes Focadas/i);
+    assert.match(verify, /Focused Lenses/i);
     assert.match(verify, /Correctness & Edge Cases/);
     assert.match(verify, /Security & Contracts/);
     assert.match(verify, /Test Quality/);
-    assert.match(verify, /1 única chamada/);
+    assert.match(verify, /1 single call/);
   });
 
   it("AC-03: install.mjs supports optional agent_overrides in model-map.json for cross-family review", () => {
@@ -59,18 +59,18 @@ describe("ai-sdd-flow — Evidence-Based Multiagent Patterns (v2.2.0)", () => {
     assert.match(cli, /agent_overrides\?\.\[meta\.name\]/);
 
     const verify = readText("core/skills/sdd-verify/SKILL.md");
-    assert.match(verify, /Cross-Family|família diferente/i);
+    assert.match(verify, /Cross-Family|different model family/i);
     assert.match(verify, /agent_overrides/);
 
     const readme = readText("README.md");
     assert.match(readme, /Cross-Family|agent_overrides/i);
-    assert.match(readme, /Lentes Focadas/i);
+    assert.match(readme, /Focused Lenses/i);
   });
 
   it("AC-04: architect.md enforces 2-3 alternatives (including not building) and Riskiest Assumption; plan.md marks Deps", () => {
     const architect = readText("core/agents/architect.md");
-    assert.match(architect, /2–3|2 a 3/i);
-    assert.match(architect, /Não construir|reusar solução pronta/i);
+    assert.match(architect, /2–3|2 to 3/i);
+    assert.match(architect, /Do not build|reuse an existing solution/i);
     assert.match(architect, /Riskiest Assumption/i);
 
     const planTpl = readText("core/templates/plan.md");
@@ -78,7 +78,7 @@ describe("ai-sdd-flow — Evidence-Based Multiagent Patterns (v2.2.0)", () => {
 
     const planSkill = readText("core/skills/sdd-plan/SKILL.md");
     assert.match(planSkill, /Deps:/);
-    assert.match(planSkill, /raias paralelas|independentes/i);
+    assert.match(planSkill, /parallel lanes|independent/i);
   });
 
   it("AC-05: plugin manifests are SemVer >= 2.2.0 and doctor/build propagate all updated agents, skills, and templates", () => {

@@ -1,41 +1,41 @@
 ---
 name: sdd-plan
 description: >-
-  Elabora plan.md unificado (Target Files, AI-TDD e Tasks) para SDD Light ou SDD Full, ADRs necessarios e para no Approval Gate.
+  Creates a unified plan.md (Target Files, AI-TDD, Tasks) for SDD Light or SDD Full, proposes ADRs, and stops at the Approval Gate.
 ---
 
 # Skill: `sdd-plan` (Technical Plan, Tasks & Approval Gate)
 
-## Objetivo
-Traduzir os requisitos em um `plan.md` unificado (com `Target Files`, estratégia `AI-TDD` e checklist `## Tasks`), encerrando obrigatoriamente no **Approval Gate** antes de iniciar qualquer alteração de código.
+## Objective
+Translate requirements into a unified `plan.md` (with `Target Files`, `AI-TDD` strategy, and executable `## Tasks` checklist), stopping strictly at the **Approval Gate** before any code change.
 
-## Regras Rígidas deste Modo
-- **Proibido alterar código de produção** durante `sdd-plan`.
-- **Native Tools First (Baixo Atrito):** durante o modo `Discovery / Plan`, priorize ferramentas nativas de leitura/busca de arquivos da IDE e evite comandos de terminal/Git desnecessários (`date`, `cat`, `grep`, `git status`/`git branch`) antes do `Approval Gate`.
-- **Approval Gate Obrigatório:** nunca iniciar `sdd-implement` sem aprovação explícita do usuário após apresentar `plan.md`.
+## Hard Rules
+- **Forbidden to edit production code** during `sdd-plan`.
+- **Native Tools First (Low Friction):** in `Discovery / Plan` mode, prefer native IDE file read/search tools and avoid unnecessary shell/Git commands (`date`, `cat`, `grep`, `git status`/`git branch`) before the `Approval Gate`.
+- **Mandatory Approval Gate:** never start `sdd-implement` without explicit user approval of `plan.md`.
 
-## Passo a Passo
+## Steps
 
-### 1. Ler Contexto Mínimo e Definir Trilha (`SDD Light` vs. `SDD Full`)
-- Leia `docs/project/codebase-map.md`, `docs/project/architecture.md` e `.ai-works/<work>/spec.md` (quando existir).
-- **`SDD Light` (`3–5` arquivos, baixo/médio risco, sem mudança estrutural):** dispensa `spec.md` separado e `architect`; faça uma rodada curta de perguntas se `Scope`/`AC-XX` estiverem ambíguos, preencha `Scope & Acceptance Criteria` direto no `plan.md` e inicialize `session.md` (`Started At`, `Orchestrator (Platform / Model)` e prompt inicial via *Milestone Flush*). Se criar/redesenhar tela de UI sem Figma/print pronto, sugira (opcional, sem bloquear) validar um protótipo HTML em `.ai-works/<work>/scratch/mockup-<tela>.html` seguindo `references/ui-mockup-guide.md`.
-- **`SDD Full` (`> 5` arquivos ou mudança estrutural):** use `spec.md` existente e delegue ao **`architect`** (`model_tier: reasoning`) apenas quando houver trade-off estrutural relevante. **Anti-Telefone Sem Fio:** passe sempre os caminhos dos arquivos no disco e nunca substitua artefatos por resumos. Se houver decisão arquitetural duradoura, crie um `ADR` em `docs/adr/XXXX-titulo-em-ingles.md`.
-- Se precisar inspecionar contratos/interfaces existentes, delegue uma consulta pontual ao **`explorer`** (`model_tier: fast`).
+### 1. Load Minimal Context & Select Track (`SDD Light` vs. `SDD Full`)
+- Read `docs/project/codebase-map.md`, `docs/project/architecture.md`, and `.ai-works/<work>/spec.md` (if present).
+- **`SDD Light` (`3–5` files, low/medium risk, no structural change):** skip separate `spec.md` and `architect`; run one short Q&A round if `Scope`/`AC-XX` are ambiguous, fill `Scope & Acceptance Criteria` inline in `plan.md`, and initialize `session.md` (`Started At`, `Orchestrator (Platform / Model)`, and initial prompt via *Milestone Flush*). If creating/redesigning a UI screen without a finalized Figma/screenshot, suggest (optional, non-blocking) validating an HTML prototype at `.ai-works/<work>/scratch/mockup-<screen>.html` following `references/ui-mockup-guide.md`.
+- **`SDD Full` (`> 5` files or structural change):** use existing `spec.md` and delegate to **`architect`** (`model_tier: reasoning`) only when real structural trade-offs exist. **Anti-Telephone Rule:** always pass original file paths on disk and never replace artifacts with summaries. If a lasting architectural decision arises, create an `ADR` at `docs/adr/XXXX-title-in-english.md`.
+- For targeted inspection of existing contracts/interfaces, delegate a scoped lookup to **`explorer`** (`model_tier: fast`).
 
-### 2. Escrever `plan.md` Unificado (com `## Tasks`)
-Crie `.ai-works/<work>/plan.md` contendo:
-- **Track:** `SDD Light` | `SDD Full`, **UI Mockup Reference:** `None` *(ou `./scratch/mockup-<tela>.html` aprovado)*, **Base Branch:** `main` *(ou definida pelo usuário)*, **Execution Mode:** `Pending` e `Approval Status: Pending Approval`.
-- **Scope & Acceptance Criteria** *(inline apenas em `SDD Light`)*.
-- **Technical Approach** claro e enxuto, garantindo **Design for Testability (AI-TDD)**.
-- **Target Files (Scope Contract):** tabela exata (`CREATE`, `MODIFY`, `DELETE`, `TEST`).
-- **AI-TDD & Verification Strategy:** **Scoped Test Command** e **Final Verification Commands**.
-- **Tasks (Checklist Executável):** tasks pequenas e ordenadas (`T-01`, `T-02`...) referenciando `AC-XX`, `Target Files`, `Deps: none | T-XX` (para sinalizar raias paralelas em frentes independentes no `SDD Full`, mantendo execução sequencial onde houver dependência) e verificação; `T-FINAL` deve incluir `sdd-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
+### 2. Write Unified `plan.md` (with `## Tasks`)
+Create `.ai-works/<work>/plan.md` containing:
+- **Track:** `SDD Light` | `SDD Full`, **UI Mockup Reference:** `None` *(or approved `./scratch/mockup-<screen>.html`)*, **Base Branch:** `main` *(or user-selected)*, **Execution Mode:** `Pending`, and `Approval Status: Pending Approval`.
+- **Scope & Acceptance Criteria** *(inline for `SDD Light` only)*.
+- **Technical Approach:** concise and designed for **AI-TDD testability**.
+- **Target Files (Scope Contract):** exact table (`CREATE`, `MODIFY`, `DELETE`, `TEST`).
+- **AI-TDD & Verification Strategy:** **Scoped Test Command** and **Final Verification Commands**.
+- **Tasks (Executable Checklist):** small, ordered tasks (`T-01`, `T-02`...) referencing `AC-XX`, `Target Files`, `Deps: none | T-XX` (to flag independent parallel lanes in `SDD Full` while keeping sequential execution wherever dependencies exist), and verification; `T-FINAL` must include `sdd-verify` (`reviewer` in `SDD Light`; `scope-guard` + `reviewer` in `SDD Full`) and full verification.
 - **Risks & Mitigations.**
 
-### 3. Atualizar `session.md` e Acionar o Approval Gate
-- Atualize `.ai-works/<work>/session.md` para `Current Phase: Approval Gate`.
-- Apresente um resumo conciso do plano (trilha, abordagem, `Target Files`, estratégia AI-TDD, riscos e tasks) com links para `plan.md` (e `spec.md`, se `SDD Full`).
-- **PARE** e pergunte explicitamente ao usuário, além da aprovação do plano, a **`Base Branch`** de onde partir (padrão `main`/`master`, ou outra branch que o usuário escolher) e qual **`Execution Mode`** deseja usar na execução:
-  - **`Autonomous` (Recomendado / Baixo Atrito):** executa o plano aprovado com autonomia e comandos simples *Always-Allow Friendly*, interrompendo só em *blocker* real ou `Scope Drift`.
-  - **`Supervised` (Passo a Passo):** confirma com o usuário antes de etapas sensíveis (criação de branch, comandos externos ou transição entre blocos de tasks).
-- Só após o "sim" do usuário registre `Base Branch`, `Execution Mode` e `Approval Status: Approved` (com timestamp) no `plan.md`, aplique **Milestone Flush** no `## Interaction Log` e avance para `sdd-implement`.
+### 3. Update `session.md` & Trigger Approval Gate
+- Update `.ai-works/<work>/session.md` to `Current Phase: Approval Gate`.
+- Present a concise plan summary (track, approach, `Target Files`, AI-TDD strategy, risks, and tasks) linking `plan.md` (and `spec.md` for `SDD Full`).
+- **STOP** and explicitly ask the user to confirm: (a) plan approval, (b) **`Base Branch`** to branch from (default `main`/`master`, or another chosen branch), and (c) **`Execution Mode`**:
+  - **`Autonomous` (Recommended / Low Friction):** executes the approved plan autonomously with simple *Always-Allow Friendly* commands, stopping only on real blockers or `Scope Drift`.
+  - **`Supervised` (Step by Step):** confirms with the user before sensitive steps (branch creation, external commands, or transitions between task blocks).
+- Only after explicit approval: record `Base Branch`, `Execution Mode`, and `Approval Status: Approved` (with timestamp) in `plan.md`, run **Milestone Flush** on `## Interaction Log`, and proceed to `sdd-implement`.

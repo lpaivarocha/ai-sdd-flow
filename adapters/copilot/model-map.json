@@ -1,5 +1,5 @@
 {
-  "fast": "fast-tier (ex.: GPT-4o-mini / Claude Haiku / Gemini Flash)",
-  "balanced": "balanced-tier (ex.: Claude Sonnet / GPT-4.1 / Gemini Pro)",
-  "reasoning": "reasoning-tier (ex.: Claude Opus / o3 / Gemini Pro High)"
+  "fast": "fast-tier (e.g., GPT-4o-mini / Claude Haiku / Gemini Flash)",
+  "balanced": "balanced-tier (e.g., Claude Sonnet / GPT-4.1 / Gemini Pro)",
+  "reasoning": "reasoning-tier (e.g., Claude Opus / o3 / Gemini Pro High)"
 }

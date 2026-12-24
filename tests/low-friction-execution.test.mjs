@@ -28,7 +28,7 @@ describe("ai-sdd-flow — Low-Friction Plan Mode & Execution Mode Selection", ()
   it("AC-02: sdd-plan enforces Native Tools First in Discovery and asks Execution Mode at Approval Gate", () => {
     const { content, lines } = readLines("core/skills/sdd-plan/SKILL.md");
     assert.ok(lines.length <= 100, `sdd-plan/SKILL.md has ${lines.length} lines (budget <= 100)`);
-    assert.match(content, /Native Tools First[\s\S]*evite comandos de terminal\/Git desnecessários/i);
+    assert.match(content, /Native Tools First[\s\S]*avoid unnecessary shell\/Git commands/i);
 
     const step3 = content.match(/### 3\.[\s\S]*$/);
     assert.ok(step3, "Missing Step 3 (Approval Gate) in sdd-plan/SKILL.md");
@@ -41,20 +41,20 @@ describe("ai-sdd-flow — Low-Friction Plan Mode & Execution Mode Selection", ()
     const { content, lines } = readLines("core/skills/sdd-implement/SKILL.md");
     assert.ok(lines.length <= 100, `sdd-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
 
-    const gate = content.match(/## Pré-Condição Obrigatória[\s\S]*?(?=## Passo a Passo)/);
+    const gate = content.match(/## Mandatory Pre-Conditions[\s\S]*?(?=## Steps)/);
     assert.ok(gate, "Missing Gate Check in sdd-implement/SKILL.md");
     assert.match(gate[0], /Execution Mode/);
-    assert.match(gate[0], /assuma `Supervised`/i);
-    assert.match(gate[0], /em `Autonomous`[\s\S]*confirmação breve em `Supervised`/i);
+    assert.match(gate[0], /default to `Supervised`/i);
+    assert.match(gate[0], /in `Autonomous`[\s\S]*brief confirmation in `Supervised`/i);
 
-    assert.match(content, /Always-Allow Friendly[\s\S]*1 comando simples e direto por chamada/i);
-    assert.match(content, /sem encadear com `;`\/`&&`, pipes \(`\|`\)/i);
+    assert.match(content, /Always-Allow Friendly[\s\S]*1 simple, direct command per call/i);
+    assert.match(content, /without chaining `;`\/`&&`, pipes \(`\|`\)/i);
   });
 
   it("AC-04: sdd-session uses context timestamp across all modes and sdd-setup provides safe Allowlist/Denylist", () => {
     const session = readLines("core/skills/sdd-session/SKILL.md");
     assert.ok(session.lines.length <= 100, `sdd-session/SKILL.md has ${session.lines.length} lines (budget <= 100)`);
-    const ctxMatches = session.content.match(/timestamp atual.*contexto da IDE/gi) || [];
+    const ctxMatches = session.content.match(/current.*timestamp.*IDE context|current IDE context timestamp/gi) || [];
     assert.equal(ctxMatches.length, 3, "Expected context-first timestamp rule in checkpoint, resume, and close");
 
     const setup = readLines("core/skills/sdd-setup/SKILL.md");

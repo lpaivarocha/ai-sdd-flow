@@ -25,7 +25,7 @@ describe("ai-sdd-flow — Optional UI HTML Mockup Discovery & Reference", () => 
     assert.ok(lines.length <= 100, `sdd-spec/SKILL.md has ${lines.length} lines (budget <= 100)`);
     assert.match(content, /scratch\/mockup-.*html/i);
     assert.match(content, /ui-mockup-guide\.md/);
-    assert.match(content, /opcional|sugira|sem bloquear/i);
+    assert.match(content, /optional|suggest|non-blocking/i);
   });
 
   it("AC-02: sdd-plan suggests optional HTML mockup in SDD Light, links ui-mockup-guide.md, and records UI Mockup Reference", () => {
@@ -39,12 +39,12 @@ describe("ai-sdd-flow — Optional UI HTML Mockup Discovery & Reference", () => 
   it("AC-03: ui-mockup-guide.md defines self-contained HTML prototype, critical states, disposable contract, and ASCII fallback", () => {
     const { content, lines } = readLines("core/skills/sdd-plan/references/ui-mockup-guide.md");
     assert.ok(lines.length <= 80, `ui-mockup-guide.md has ${lines.length} lines (keep concise <= 80)`);
-    assert.match(content, /scratch\/mockup-<tela>\.html/);
+    assert.match(content, /scratch\/mockup-<screen>\.html/);
     assert.match(content, /default/i);
     assert.match(content, /loading/i);
     assert.match(content, /empty/i);
     assert.match(content, /error/i);
-    assert.match(content, /descartável|contrato visual/i);
+    assert.match(content, /disposable visual contract/i);
     assert.match(content, /ASCII|Markdown/i);
   });
 
@@ -53,7 +53,7 @@ describe("ai-sdd-flow — Optional UI HTML Mockup Discovery & Reference", () => 
     assert.match(planTpl, /- \*\*UI Mockup Reference:\*\*.*`None`/);
 
     const readme = readText("README.md");
-    assert.match(readme, /mockup.*HTML|protótipo HTML/i);
+    assert.match(readme, /HTML.*prototype|HTML.*mockup/i);
     assert.match(readme, /scratch\//);
   });
 

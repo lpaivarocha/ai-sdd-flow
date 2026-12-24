@@ -1,43 +1,43 @@
 ---
 name: sdd-init
 description: >-
-  Bootstrap SDD de projetos greenfield/brownfield: cria AGENTS.md, docs/project/ (codebase-map <= 150 linhas), docs/adr/ e .ai-works/.
+  Bootstraps SDD in greenfield/brownfield repos: creates AGENTS.md, docs/project/ (codebase-map <= 150 lines), docs/adr/, and .ai-works/.
 ---
 
 # Skill: `sdd-init` (Project Bootstrap)
 
-## Objetivo
-Predefinir a estrutura de organização SDD dentro de um projeto-alvo, criando a memória viva do repositório e a área não versionada `.ai-works/` com custo mínimo de tokens.
+## Objective
+Initialize the SDD project structure in a target repository, creating living documentation and the non-versioned `.ai-works/` area with minimal token overhead.
 
-## Regra de Segurança
-- **Nunca execute este bootstrap silenciosamente.** Se o usuário ainda não pediu explicitamente, pergunte primeiro se deseja inicializar o repositório com a estrutura `ai-sdd-flow`.
+## Safety Rule
+- **Never run bootstrap silently.** If the user has not explicitly asked for it, ask first whether they want to initialize the repository with `ai-sdd-flow`.
 
-## Passo a Passo
+## Steps
 
-### 1. Identificar Greenfield vs. Brownfield
-- **Projeto existente (`Brownfield`):** delegue ao agent **`explorer`** (`model_tier: fast`) o mapeamento inicial (stack, árvore principal, entrypoints, comandos reais de build/test/lint e convenções existentes).
-- **Projeto novo (`Greenfield`):** faça de 3 a 5 perguntas curtas ao usuário (nome, objetivo, stack pretendida, arquitetura e estratégia de testes).
+### 1. Identify Greenfield vs. Brownfield
+- **Existing project (`Brownfield`):** delegate initial mapping to **`explorer`** (`model_tier: fast`) to capture stack, top-level tree, entrypoints, actual build/test/lint commands, and local conventions.
+- **New project (`Greenfield`):** ask 3–5 concise questions (project name, goal, target stack, architecture, test strategy).
 
-### 2. Criar / Atualizar Estrutura Versionada do Projeto
-Use os templates de `./references/templates/` (ou `core/templates/` no repo-fonte, adaptando ao que foi descoberto sem sobrescrever conteúdo útil existente):
-- `AGENTS.md` — regras locais, stack e comandos reais (`build`, `scoped test`, `full test`, `lint`). Se já existir, proponha merge preservando regras existentes.
-- `docs/project/overview.md` — visão, personas, In Scope / Out of Scope.
-- `docs/project/architecture.md` — stack, camadas, integrações e princípios de testabilidade.
-- `docs/project/codebase-map.md` — **mapa compacto com limite rígido de 150 linhas** (árvore principal, entrypoints, módulos-chave, comandos rápidos e gotchas).
-- `docs/adr/` — pasta pronta para futuros `ADR`s (crie um `.gitkeep` ou `README.md` curto se estiver vazia).
+### 2. Create / Update Versioned Project Structure
+Use templates from `./references/templates/` (or `core/templates/` in the source repo), adapting to discovered facts without overwriting useful existing content:
+- `AGENTS.md` — local rules, stack, and real commands (`build`, `scoped test`, `full test`, `lint`). If it already exists, propose a merge preserving existing rules.
+- `docs/project/overview.md` — vision, personas, In Scope / Out of Scope.
+- `docs/project/architecture.md` — stack, layers, integrations, and testability principles.
+- `docs/project/codebase-map.md` — **compact map strictly <= 150 lines** (directory layout, entrypoints, key modules, fast commands, and gotchas).
+- `docs/adr/` — ready for future `ADR`s (add a short `README.md` or `.gitkeep` if empty).
 
-### 3. Configurar Área Não Versionada (`.ai-works/`)
-- Crie o diretório `.ai-works/` na raiz do projeto.
-- Verifique `.gitignore`: se `.ai-works/` ainda não estiver listado, adicione uma seção clara:
+### 3. Configure Non-Versioned Area (`.ai-works/`)
+- Create `.ai-works/` at the repository root.
+- Inspect `.gitignore`: if `.ai-works/` is not listed, append:
   ```gitignore
   # AI SDD Flow local works (non-versioned)
   .ai-works/
   ```
 
-### 4. Adaptadores Locais (Opcional)
-Se o projeto também for usado no **GitHub Copilot** ou **Claude Code**, ofereça instalar os adaptadores locais no repositório (`.github/` ou `CLAUDE.md`) via `scripts/install.mjs`.
+### 4. Local Adapters (Optional)
+If the project is also used with **GitHub Copilot** or **Claude Code**, offer to install local adapters (`.github/` or `CLAUDE.md`) via `scripts/install.mjs`.
 
-### 5. Validação e Handoff
-- Confirme que `docs/project/codebase-map.md` tem **<= 150 linhas**.
-- Confirme que `.ai-works/` está ignorado pelo Git (`git check-ignore .ai-works/` quando houver Git).
-- Apresente um resumo curto dos arquivos criados e pergunte se o usuário quer ajustar algo antes de iniciar o primeiro work (`sdd-spec`).
+### 5. Validation & Handoff
+- Verify `docs/project/codebase-map.md` is **<= 150 lines**.
+- Verify `.ai-works/` is gitignored (`git check-ignore .ai-works/` when Git is present).
+- Present a concise summary of created files and ask if any adjustments are needed before starting the first work (`sdd-spec`).

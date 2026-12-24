@@ -1,50 +1,50 @@
 ---
 name: sdd-ship
 description: >-
-  Entrega segura: protecao de branch (PR para main), scan-secrets obrigatorio, docs vivas, resumo de commit/PR e sdd-session close.
+  Safe delivery: branch protection (PR to main), mandatory scan-secrets, living docs review, commit/PR summary, and sdd-session close.
 ---
 
 # Skill: `sdd-ship` (Delivery & Living Memory)
 
-## Objetivo
-Fechar o ciclo de entrega com documentação viva atualizada, PR/commit rastreável aos `Acceptance Criteria` e encerramento limpo do work sem poluir o Git do projeto.
+## Objective
+Close the delivery cycle with updated living documentation, a PR/commit traceable to `Acceptance Criteria`, and a clean work close without polluting project Git history.
 
-## Passo a Passo
+## Steps
 
-### 1. Higiene de Git, Proteção de Branch e Varredura Forçada de Secrets (`Pre-Commit Security Gate`)
-Antes de preparar qualquer commit/PR ou encerrar o work:
-1. **Proteção de Branch (`<base-branch>`, `main`/`master`):** se não houver repositório Git inicializado, pule esta etapa sem erro e avise brevemente. Caso contrário, confirme a branch ativa (`git branch --show-current`) e a `Base Branch` em `plan.md` (padrão `main`/`master`): se o repositório já possui commits e a branch atual for `<base-branch>`, `main` ou `master`, **bloqueie** commit/push direto — crie/migre primeiro para `feature/<slug>` (features/melhorias) ou `hotfix/<slug>` (bugfixes) e direcione o envio via Pull Request para `<base-branch>`.
-2. Execute obrigatoriamente a varredura de secrets nos arquivos candidatos a commit (`staged`, `modified` e `untracked`) usando o scanner determinístico do kit (`kitRoot` de `~/.ai-sdd-flow.json` ou o caminho local do kit):
+### 1. Git Hygiene, Branch Protection & Mandatory Secret Scan (`Pre-Commit Security Gate`)
+Before preparing any commit/PR or closing the work:
+1. **Branch Protection (`<base-branch>`, `main`/`master`):** if no Git repository is initialized, skip this check without error and note it briefly. Otherwise, check active branch (`git branch --show-current`) and `Base Branch` in `plan.md` (default `main`/`master`): if the repo already has commits and the active branch is `<base-branch>`, `main`, or `master`, **block** direct commit/push — create/switch to `feature/<slug>` (features/improvements) or `hotfix/<slug>` (bugfixes) first and deliver via Pull Request to `<base-branch>`.
+2. Run the mandatory deterministic secret scan across candidate files (`staged`, `modified`, and `untracked`) using the kit CLI (`kitRoot` in `~/.ai-sdd-flow.json` or local kit path):
    ```bash
-   node <caminho-do-ai-sdd-flow>/scripts/install.mjs scan-secrets --target .
+   node <ai-sdd-flow-path>/scripts/install.mjs scan-secrets --target .
    ```
-   *(Se o CLI não estiver acessível no ambiente, inspecione obrigatoriamente `git status --porcelain`, `git diff`, `git diff --cached` e o conteúdo dos arquivos `untracked` procurando `.ai-works/`, `.env*`, `*.pem`/`*.key`, blocos `PRIVATE KEY`, tokens/API keys, URIs com `user:pass@` e atribuições de `password`/`secret`/`token`.)*
-3. **Gate de Bloqueio e Decisão do Usuário:** se **qualquer** suspeita for encontrada:
-   - **PARE imediatamente** (não faça `git commit`/`push` nem rode `close` ainda).
-   - Informe ao usuário cada ocorrência (`arquivo:linha` + tipo detectado) com o **valor sensível mascarado** (nunca exiba a senha/chave inteira em texto aberto).
-   - Pergunte explicitamente ao usuário como proceder: **(a)** externalizar para variável de ambiente/remover o valor, **(b)** adicionar o arquivo ao `.gitignore`, ou **(c)** prosseguir por se tratar de falso-positivo/fixture fictícia confirmada. Registre o alerta e a decisão *verbatim* no `## Interaction Log` de `session.md`.
+   *(If the CLI is unavailable in the environment, inspect `git status --porcelain`, `git diff`, `git diff --cached`, and `untracked` file contents for `.ai-works/`, `.env*`, `*.pem`/`*.key`, `PRIVATE KEY` blocks, tokens/API keys, URIs with `user:pass@`, and hardcoded `password`/`secret`/`token` assignments.)*
+3. **Blocking Gate & User Decision:** if **any** potential secret is found:
+   - **STOP immediately** (do not run `git commit`/`push` or `close` yet).
+   - Report each finding (`file:line` + detected type) with the **sensitive value masked** (never print raw secrets).
+   - Explicitly ask the user how to proceed: **(a)** move to env var / remove the value, **(b)** add the file to `.gitignore`, or **(c)** proceed as a confirmed false-positive/dummy fixture. Log the alert and *verbatim* decision in `session.md` `## Interaction Log`.
 
-### 2. Revisar Documentação, `README.md` e Memória Viva do Projeto
-Ao concluir qualquer tarefa que altere fluxo de uso, comandos/CLI, configuração, variáveis de ambiente, endpoints, arquitetura ou capacidades visíveis ao usuário, revise obrigatoriamente:
-- **`README.md`:** instruções de setup, comandos, exemplos e capacidades visíveis ao usuário.
-- **Memória viva (`docs/project/`):** `docs/project/overview.md`, `architecture.md` e `codebase-map.md` (mantendo **<= 150 linhas**).
-- **Decisões e guias (`docs/`):** confirme `Status: Accepted` em ADRs criados em `docs/adr/` e atualize eventuais guias técnicos/API afetados.
-- Se não houver impacto relevante em documentação, registre explicitamente: **"Docs revisadas — sem necessidade de atualização"**.
+### 2. Review Documentation, `README.md` & Living Memory
+Whenever the work changes usage flows, CLI/commands, configuration, env vars, endpoints, architecture, or user-visible capabilities, always review:
+- **`README.md`:** setup instructions, commands, examples, and user-visible capabilities.
+- **Living memory (`docs/project/`):** `docs/project/overview.md`, `architecture.md`, and `codebase-map.md` (keeping **<= 150 lines**).
+- **Decisions & guides (`docs/`):** confirm `Status: Accepted` on ADRs created in `docs/adr/` and update any affected technical/API guides.
+- If no documentation update is needed, state explicitly: **"Docs reviewed — no updates needed"**.
 
-### 3. Entrega: Commit, Sync com `Base Branch`, Push e Criação do Pull Request
-Monte o **Conventional Commit** (Inglês) e a **PR Description** (PT-BR com termos técnicos em Inglês: resumo, `Acceptance Criteria`, evidências de verificação e riscos). Se o Passo 2 alterou docs, reexecute `scan-secrets` antes do commit. Siga o **`Execution Mode`** de `plan.md` (se ausente, assuma `Supervised`):
-- **`Autonomous`:** somente após `sdd-verify` aprovado e `scan-secrets` com `0` achados, execute com comandos simples (1 comando direto por chamada):
-  1. `git add <arquivos-do-work>` + `git commit -m "<mensagem>"`.
-  2. Se não houver remote `origin`, encerre no commit local e informe o usuário. Havendo `origin`, rode `git fetch origin <base-branch>` e `git rev-list --count HEAD..origin/<base-branch>`: se estiver atrás (`> 0`), execute `git merge --no-edit origin/<base-branch>` (em caso de conflito, **PARE** imediatamente e informe o usuário; se integrar commits novos, reexecute os testes antes de subir).
-  3. Execute `git push -u origin <branch>` e crie o PR de forma não-interativa com **`gh pr create --base <base-branch> --title "<titulo>" --body-file <arquivo>`** (ou `--body "<resumo>"`), devolvendo o link do PR criado. *(Se `gh` não estiver instalado/autenticado, conclua o push e devolva o link direto de criação do PR.)*
-- **`Supervised`:** apresente o resumo de commit/PR e peça confirmação explícita antes de executar `git commit`, sync/merge, `git push` ou `gh pr create --base <base-branch>`.
+### 3. Delivery: Commit, `Base Branch` Sync, Push & Pull Request Creation
+Draft the **Conventional Commit** (English) and **PR Description** (summary, `Acceptance Criteria`, verification evidence, and risks). If Step 2 modified docs, re-run `scan-secrets` before committing. Follow **`Execution Mode`** in `plan.md` (if absent, default to `Supervised`):
+- **`Autonomous`:** only after `sdd-verify` passes and `scan-secrets` reports `0` findings, run simple direct commands (1 command per call):
+  1. `git add <work-files>` + `git commit -m "<message>"`.
+  2. If remote `origin` does not exist, stop at the local commit and notify the user. If `origin` exists, run `git fetch origin <base-branch>` and `git rev-list --count HEAD..origin/<base-branch>`: if behind (`> 0`), run `git merge --no-edit origin/<base-branch>` (on conflict, **STOP** immediately and inform the user; if new commits are merged, re-run tests before pushing).
+  3. Run `git push -u origin <branch>` and create the PR non-interactively via **`gh pr create --base <base-branch> --title "<title>" --body-file <file>`** (or `--body "<summary>"`), returning the PR URL. *(If `gh` is not installed/authenticated, finish the push and return the direct PR creation URL.)*
+- **`Supervised`:** present the commit/PR summary and ask for explicit confirmation before running `git commit`, sync/merge, `git push`, or `gh pr create --base <base-branch>`.
 
-### 4. Fechar Sessão e Work (`sdd-session close`)
-Execute o **Modo 3 (`close`)** da skill `sdd-session` para:
-- Registrar tempo real (`effort_minutes`) e estimativa de tokens (`tokens_estimated`).
-- Encerrar o work (`Status: Closed`).
-- Oferecer/executar o archive opcional para o repositório privado de histórico.
+### 4. Close Session & Work (`sdd-session close`)
+Run **Mode 3 (`close`)** of `sdd-session` to:
+- Record real effort (`effort_minutes`) and token estimate (`tokens_estimated`).
+- Close the work (`Status: Closed`).
+- Offer/run optional archive to the private history repository.
 
-### 5. Retrospectiva Relâmpago (Melhoria Contínua)
-Se durante o work surgiu algum erro repetível, convenção importante ou padrão reutilizável:
-- Sugira em 1 a 2 linhas adicionar uma regra curta no `AGENTS.md` local ou evoluir uma skill usando **`sdd-meta-author`**.
+### 5. Lightning Retrospective (Continuous Improvement)
+If a repeatable error, key convention, or reusable pattern surfaced during the work:
+- Suggest in 1–2 lines adding a short rule to local `AGENTS.md` or evolving a skill via **`sdd-meta-author`**.

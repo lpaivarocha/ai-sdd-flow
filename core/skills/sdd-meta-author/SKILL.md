@@ -1,33 +1,33 @@
 ---
 name: sdd-meta-author
 description: >-
-  Diretrizes para criar ou evoluir skills, agents e rules no ai-sdd-flow com Progressive Disclosure, portabilidade e economia de tokens.
+  Guidelines to create or evolve skills, agents, and rules in ai-sdd-flow with Progressive Disclosure, portability, and token efficiency.
 ---
 
 # Skill: `sdd-meta-author` (Governance for Skills, Agents & Rules)
 
-## Objetivo
-Garantir que toda nova customização (skill, agent ou rule) siga o padrão do `ai-sdd-flow` sem inflar o contexto nem acoplar a uma única IDE ou modelo.
+## Objective
+Ensure every new or updated customization (skill, agent, or rule) follows `ai-sdd-flow` standards without bloating context or coupling to a single IDE or model.
 
-## Regras de Arquitetura para Novas Customizações
+## Architecture Rules for Customizations
 
-### 1. Escolher o Tipo Certo
-- **Rule (`AGENTS.md`):** use **somente** para princípios universais que precisam valer em 100% dos turnos. **Orçamento rígido:** mantenha `core/AGENTS.md` abaixo de **120 linhas**.
-- **Skill (`skills/<name>/SKILL.md`):** use para procedimentos multi-passo e playbooks sob demanda. A `description` no frontmatter é o gatilho de ativação — escreva em terceira pessoa deixando claro **o que faz** e **quando usar**.
-- **Agent (`agents/<name>.md`):** use quando precisar de papel especializado, contexto isolado (sem viés) ou execução em modelo mais barato (`fast`) ou mais forte (`reasoning`).
+### 1. Choose the Right Primitive
+- **Rule (`AGENTS.md`):** use **only** for universal principles that must apply on 100% of turns. **Hard budget:** keep `core/AGENTS.md` under **120 lines**.
+- **Skill (`skills/<name>/SKILL.md`):** use for multi-step procedures and on-demand playbooks. Frontmatter `description` is the activation trigger — write in third person clearly stating **what it does** and **when to use it** (`<= 140` chars).
+- **Agent (`agents/<name>.md`):** use when you need a specialized role, isolated clean context (low bias), or a cheaper (`fast`) / stronger (`reasoning`) model tier.
 
-### 2. Padrão de Economia de Tokens (*Progressive Disclosure*)
-- Mantenha cada `SKILL.md` enxuto e acionável (idealmente <= 100 linhas).
-- Coloque exemplos longos, tabelas extensas ou guias de referência em `skills/<name>/references/` e linke a partir do `SKILL.md`.
-- Não ensine conceitos básicos de programação que o modelo já sabe; foque apenas nos gates, formatos e procedimentos específicos do fluxo.
+### 2. Token Efficiency (*Progressive Disclosure*)
+- Keep each `SKILL.md` concise and actionable (ideally <= 100 lines).
+- Place long examples, reference tables, or detailed guides in `skills/<name>/references/` and link from `SKILL.md`.
+- Do not teach basic programming concepts the model already knows; focus strictly on gates, formats, and workflow rules.
 
-### 3. Portabilidade Multi-Plataforma e Multi-Modelo
-- **Nunca hardcode nomes de tools exclusivos de uma IDE** (ex.: escreva *"execute os testes do projeto"* em vez de citar uma tool proprietária).
-- **Nunca hardcode nomes comerciais de modelos no `core/`** — use sempre `model_tier: fast | balanced | reasoning` e deixe o mapeamento nos `adapters/*/model-map.json`.
-- Mantenha o padrão de idioma: explicações em **Português (PT-BR)**, nomes de arquivos/pastas/skills/agents/conceitos técnicos em **Inglês**.
+### 3. Multi-Platform & Multi-Model Portability
+- **Never hardcode IDE-exclusive tool names** (e.g., write *"run project tests"* instead of naming a proprietary tool).
+- **Never hardcode commercial model names in `core/`** — always use `model_tier: fast | balanced | reasoning` and keep mappings in `adapters/*/model-map.json`.
+- **Language convention:** write `core/` in concise, LLM-first **English**; instruct agents to respond and write user-facing specs/plans in the **user's prompt language** (default: English) while keeping code, commits, file names, skills, agents, and technical terms in **English**.
 
-### 4. Checklist ao Publicar no `ai-sdd-flow`
-- [ ] Nome em `kebab-case` (Inglês) sem colisão com skills/agents existentes.
-- [ ] Frontmatter YAML válido (`name` e `description`; em agents, incluir `model_tier` e `read_only`).
-- [ ] Rodar `node scripts/install.mjs build` e `node scripts/install.mjs doctor`.
-- [ ] Reinstalar no(s) adaptador(es) ativo(s) e validar carregamento.
+### 4. Publishing Checklist in `ai-sdd-flow`
+- [ ] `kebab-case` English name with no collision against existing skills/agents.
+- [ ] Valid YAML frontmatter (`name` and `description`; for agents, include `model_tier` and `read_only`).
+- [ ] Run `node scripts/install.mjs build` and `node scripts/install.mjs doctor`.
+- [ ] Reinstall active adapter(s) and verify loading.

@@ -4,18 +4,18 @@
 - **Last Updated:** `<YYYY-MM-DD>`
 
 ## Vision & Objective
-Descreva em 1 parágrafo qual problema este projeto resolve e qual valor entrega.
+Describe in 1 paragraph the problem this project solves and the value it delivers.
 
 ## Target Users / Personas
-- **Persona A:** necessidade principal.
-- **Persona B:** necessidade principal.
+- **Persona A:** primary need.
+- **Persona B:** primary need.
 
 ## Core Capabilities (In Scope)
-- Capacidade 1
-- Capacidade 2
+- Capability 1
+- Capability 2
 
 ## Explicit Non-Goals (Out of Scope)
-- O que este projeto deliberadamente NÃO tenta resolver.
+- What this project deliberately does NOT attempt to solve.
 
 ## Key Constraints
-- Requisitos de negócio, regulatórios, orçamento, plataforma ou SLA.
+- Business, regulatory, budget, platform, or SLA requirements.

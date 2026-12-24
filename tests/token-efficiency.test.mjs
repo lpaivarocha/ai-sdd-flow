@@ -110,12 +110,12 @@ describe("ai-sdd-flow — Token Efficiency, SDD Light, Unified Plan & Model Trac
   it("AC-03: sdd-plan and sdd-verify support SDD Light (single reviewer, no separate scope-guard/architect)", () => {
     const planSkill = readLines("core/skills/sdd-plan/SKILL.md");
     assert.ok(planSkill.lines.length <= 100, `sdd-plan has ${planSkill.lines.length} lines`);
-    assert.match(planSkill.content, /SDD Light[\s\S]*dispensa `spec\.md` separado e `architect`/i);
+    assert.match(planSkill.content, /SDD Light[\s\S]*skip separate `spec\.md` and `architect`/i);
 
     const verifySkill = readLines("core/skills/sdd-verify/SKILL.md");
     assert.ok(verifySkill.lines.length <= 100, `sdd-verify has ${verifySkill.lines.length} lines`);
-    assert.match(verifySkill.content, /SDD Light[\s\S]*Dispense `scope-guard` separado/i);
-    assert.match(verifySkill.content, /1 única chamada[\s\S]*reviewer[\s\S]*Target Files/i);
+    assert.match(verifySkill.content, /SDD Light[\s\S]*Skip a separate `scope-guard`/i);
+    assert.match(verifySkill.content, /1 single call[\s\S]*reviewer[\s\S]*Target Files/i);
     assert.match(verifySkill.content, /SDD Full[\s\S]*scope-guard[\s\S]*reviewer/i);
   });
 
@@ -130,13 +130,13 @@ describe("ai-sdd-flow — Token Efficiency, SDD Light, Unified Plan & Model Trac
   it("AC-05: README, codebase-map.md, and plugin manifests (SemVer >= 1.4.0) reflect SDD Light and unified plan", () => {
     const readme = readText("README.md");
     assert.match(readme, /SDD Light/);
-    assert.match(readme, /8 templates/);
+    assert.match(readme, /8 SDD & session\.md templates|8 templates/);
     assert.ok(!/tasks\.md/.test(readme), "README.md should not reference separate tasks.md");
 
     const map = readLines("docs/project/codebase-map.md");
     assert.ok(map.lines.length <= 150, `codebase-map.md has ${map.lines.length} lines (budget <= 150)`);
     assert.match(map.content, /SDD Light/);
-    assert.match(map.content, /8 templates/);
+    assert.match(map.content, /8 SDD templates|8 templates/);
     assert.ok(!/tasks\.md/.test(map.content), "codebase-map.md should not reference separate tasks.md");
 
     const agy = JSON.parse(readText("adapters/antigravity/plugin.json"));

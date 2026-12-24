@@ -5,15 +5,15 @@
 - **Related Work:** `<YYYYMMDD-slug>`
 
 ## Context
-Qual problema técnico ou de negócio motivou esta decisão e quais restrições existem?
+What technical or business problem motivated this decision, and what constraints apply?
 
 ## Decision
-O que foi decidido de forma clara e objetiva.
+State clearly and concisely what was decided.
 
 ## Alternatives Considered
-1. **Option A:** prós e contras.
-2. **Option B:** prós e contras.
+1. **Option A:** pros and cons.
+2. **Option B:** pros and cons.
 
 ## Consequences
-- **Positive:** ganhos esperados.
-- **Negative / Trade-offs:** custos, riscos ou dívidas técnicas aceitas.
+- **Positive:** expected gains.
+- **Negative / Trade-offs:** accepted costs, risks, or technical debt.
