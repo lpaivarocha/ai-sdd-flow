@@ -176,3 +176,9 @@ ai-sdd-flow/
 - **Explicações, documentação e comunicação com o usuário:** Português (PT-BR).
 - **Conceitos técnicos, acrônimos, código, nomes de arquivos, pastas, skills e agents:** Inglês.
 - **Para evoluir o kit:** edite apenas `core/` ou `adapters/` (nunca `dist/`), siga `core/skills/sdd-meta-author/SKILL.md` e rode `node scripts/install.mjs doctor` e `node scripts/install.mjs build`.
+
+---
+
+## 10. Licença
+
+Distribuído sob a licença **MIT**. Veja [LICENSE](./LICENSE) para mais detalhes.
