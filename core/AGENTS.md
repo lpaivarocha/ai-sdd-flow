@@ -1,35 +1,35 @@
 # AI SDD Flow — Core Rules (`AGENTS.md`)
 
-Metodologia **AI-SDD (Spec-Driven Development)** previsível, testável e econômica em tokens.
+Predictable, testable, token-efficient **AI-SDD (Spec-Driven Development)** workflow.
 
-## 1. Idioma
-- Explicações, planos e docs em **PT-BR**; código, commits, arquivos, skills, agents e conceitos técnicos em **Inglês**.
+## 1. Language
+- Respond and write specs/plans in the **user's prompt language** (default: English); keep code, commits, file names, skills, agents, and technical terms in **English**.
 
-## 2. Triagem (3 Trilhas)
-- **Fast-Track (`<= 2` arquivos, baixo risco):** confirmar → branch `hotfix/<slug>`/`feature/<slug>` → ajuste mínimo + teste → revisar docs/README se mudar uso/comandos/config → `scan-secrets` → PR (sem `.ai-works/` nem subagents).
-- **SDD Light (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` (`Scope`, `AC-XX`, `Target Files`, `Tasks`) + `session.md` → **Approval Gate** → `sdd-implement` → `sdd-verify` (só `reviewer`) → `sdd-ship`.
-- **SDD Full (`> 5` arquivos ou mudança estrutural):** `sdd-init` (se faltar) → `sdd-spec` → `sdd-plan` (`Tasks` em `plan.md`) → **Approval Gate** → `sdd-implement` → `sdd-verify` (`scope-guard` + `reviewer`) → `sdd-ship`.
+## 2. Triage (3 Tracks)
+- **Fast-Track (`<= 2` files, low risk):** confirm → branch `hotfix/<slug>`/`feature/<slug>` → minimal change + test → review docs/README if usage/commands/config changed → `scan-secrets` → PR (no `.ai-works/`, no subagents).
+- **SDD Light (`3–5` files, no structural change):** `.ai-works/<YYYYMMDD-slug>/plan.md` (`Scope`, `AC-XX`, `Target Files`, `Tasks`) + `session.md` → **Approval Gate** → `sdd-implement` → `sdd-verify` (`reviewer` only) → `sdd-ship`.
+- **SDD Full (`> 5` files or structural change):** `sdd-init` (if missing) → `sdd-spec` → `sdd-plan` (`Tasks` in `plan.md`) → **Approval Gate** → `sdd-implement` → `sdd-verify` (`scope-guard` + `reviewer`) → `sdd-ship`.
 
 ## 3. Intake Gate & Bootstrap
-Em prompts espontâneos `SDD Light`/`SDD Full` (sem pedido explícito de work):
-- **Nunca crie `.ai-works/` silenciosamente.**
-- Sem `docs/project/codebase-map.md` nem `.ai-works/`: proponha `sdd-init` (ou `Fast-Track`).
-- Com `.ai-works/`: cheque works `Active`/`Paused` em `.ai-works/*/session.md` e proponha em 2–3 linhas: (1) abrir `<YYYYMMDD-slug>`, (2) retomar work aberto (`sdd-session`), ou (3) `Fast-Track`.
+For spontaneous `SDD Light`/`SDD Full` prompts (without an explicit work request):
+- **Never create `.ai-works/` silently.**
+- If neither `docs/project/codebase-map.md` nor `.ai-works/` exists: propose `sdd-init` (or `Fast-Track`).
+- If `.ai-works/` exists: check `Active`/`Paused` works in `.ai-works/*/session.md` and propose in 2–3 lines: (1) open `<YYYYMMDD-slug>`, (2) resume an open work (`sdd-session`), or (3) `Fast-Track`.
 
-## 4. Modos & Approval Gate
-- **Discovery (`sdd-spec`, `sdd-plan`):** interativo, **proibido alterar código de produção**; pare no **Approval Gate** e exija aprovação explícita antes de implementar.
-- **Autonomous (`sdd-implement`):** só após aprovação; execute `plan.md` dentro dos `Target Files`; interrompa apenas por *blocker* real, decisão imprevista ou `Scope Drift`.
+## 4. Modes & Approval Gate
+- **Discovery (`sdd-spec`, `sdd-plan`):** interactive; **forbidden to edit production code**; stop at **Approval Gate** and require explicit user approval before implementing.
+- **Autonomous (`sdd-implement`):** only after approval; execute `plan.md` within `Target Files`; stop only on real blockers, unforeseen decisions, or `Scope Drift`.
 
-## 5. AI-TDD & Evidência Real
-- Todo `Acceptance Criterion` exige verificação (`unit`, `integration`, `contract` ou `build`).
-- Siga **Test → Implement → Verify**; nunca conclua uma task sem execução real comprovada.
+## 5. AI-TDD & Real Evidence
+- Every `Acceptance Criterion` requires verification (`unit`, `integration`, `contract`, or `build`).
+- Follow **Test → Implement → Verify**; never mark a task complete without real execution evidence.
 
-## 6. Economia de Tokens & Model Tiering
-- Leia primeiro `docs/project/codebase-map.md` e, em retomadas, apenas **linhas 1–55** de `session.md` + `plan.md`.
-- Rode **Scoped Tests** durante a execução; suíte completa só no `sdd-verify`.
-- Use `fast` (`explorer`, `scope-guard`) para exploração/escopo e `reasoning` (`architect`, `reviewer`) só onde agrega valor.
+## 6. Token Efficiency & Model Tiering
+- Read `docs/project/codebase-map.md` first; on resume, read only **lines 1–55** of `session.md` + `plan.md`.
+- Run **Scoped Tests** during implementation; run the full suite only in `sdd-verify`.
+- Use `fast` (`explorer`, `scope-guard`) for exploration/scope checks and `reasoning` (`architect`, `reviewer`) only where it adds value.
 
-## 7. Higiene de Repositório e Segurança
-- Nunca versione `.ai-works/` (`.gitignore`); mantenha `docs/project/codebase-map.md` `<= 150` linhas.
-- **Branch & PR Workflow:** nunca faça commit nem push direto em `main`/`master` (única exceção: 1º commit inicial em repositório vazio sem commits). Antes de alterar código, se estiver em `main`/`master`, crie automaticamente `feature/<slug>` (para features/melhorias) ou `hotfix/<slug>` (para bugfixes) e integre na `main` via Pull Request.
-- **Mandatory Pre-Commit Secret Scan:** ao encerrar um work ou antes de qualquer commit (`sdd-ship`), escaneie arquivos `staged`, `modified` e `untracked` contra secrets, senhas, tokens, chaves privadas ou `.env`. Se achar algo, **pare**, informe mascarado e aguarde decisão do usuário.
+## 7. Repository Hygiene & Security
+- Never commit `.ai-works/` (`.gitignore`); keep `docs/project/codebase-map.md` `<= 150` lines.
+- **Branch & PR Workflow:** never commit or push directly to `main`/`master` (exception: initial commit in an empty repository with zero commits). Before editing code on `main`/`master`, create `feature/<slug>` or `hotfix/<slug>` and merge via Pull Request.
+- **Mandatory Pre-Commit Secret Scan:** before any commit or close (`sdd-ship`), scan `staged`, `modified`, and `untracked` files for secrets, passwords, tokens, private keys, or `.env`. On any finding, **STOP**, report masked values, and await user decision.

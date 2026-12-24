@@ -28,8 +28,8 @@ describe("ai-sdd-flow — Branch Protection & PR-Only Workflow", () => {
     assert.ok(ruleMatch, "Missing Branch & PR Workflow rule in core/AGENTS.md");
     const rule = ruleMatch[0];
 
-    assert.match(rule, /nunca faça commit nem push direto em `main`\/`master`/i);
-    assert.match(rule, /sem commits|reposit[oó]rio vazio/i);
+    assert.match(rule, /never commit or push directly to `main`\/`master`/i);
+    assert.match(rule, /zero commits|empty repository/i);
     assert.match(rule, /feature\/<slug>/);
     assert.match(rule, /hotfix\/<slug>/);
     assert.match(rule, /Pull Request|\bPR\b/);
@@ -40,15 +40,15 @@ describe("ai-sdd-flow — Branch Protection & PR-Only Workflow", () => {
     assert.ok(lines.length <= 100, `sdd-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
     assert.match(content, /^name:\s*sdd-implement$/m);
 
-    const gateMatch = content.match(/## Pré-Condição Obrigatória[\s\S]*?(?=## Passo a Passo)/);
-    assert.ok(gateMatch, "Missing Pré-Condição Obrigatória section in sdd-implement/SKILL.md");
+    const gateMatch = content.match(/## Mandatory Pre-Conditions[\s\S]*?(?=## Steps)/);
+    assert.ok(gateMatch, "Missing Mandatory Pre-Conditions section in sdd-implement/SKILL.md");
     const gate = gateMatch[0];
 
-    assert.match(gate, /já possui commits/i);
-    assert.match(gate, /`main` ou `master`/);
-    assert.match(gate, /crie\/troque automaticamente para `feature\/<slug>`/i);
-    assert.match(gate, /antes de alterar qualquer arquivo/i);
-    assert.match(gate, /reutilize-a/i);
+    assert.match(gate, /already has commits/i);
+    assert.match(gate, /`main`, `master`|`main`\/`master`/);
+    assert.match(gate, /create\/switch to `feature\/<slug>`/i);
+    assert.match(gate, /before editing any code or test file/i);
+    assert.match(gate, /reuse it/i);
   });
 
   it("AC-03: sdd-ship blocks direct commit/push to main/master, handles no-Git repos, and directs PR", () => {
@@ -60,10 +60,10 @@ describe("ai-sdd-flow — Branch Protection & PR-Only Workflow", () => {
     assert.ok(step1Match, "Missing Step 1 in sdd-ship/SKILL.md");
     const step1 = step1Match[0];
 
-    assert.match(step1, /não houver repositório Git inicializado/i);
+    assert.match(step1, /no Git repository is initialized/i);
     assert.match(step1, /git branch --show-current/);
-    assert.match(step1, /já possui commits/i);
-    assert.match(step1, /\*\*bloqueie\*\* commit\/push direto/i);
+    assert.match(step1, /already has commits/i);
+    assert.match(step1, /\*\*block\*\* direct commit\/push/i);
     assert.match(step1, /feature\/<slug>/);
     assert.match(step1, /hotfix\/<slug>/);
     assert.match(step1, /Pull Request|\bPR\b/);

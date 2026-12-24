@@ -1,32 +1,32 @@
 # Codebase Map
 
-> **Regra de Economia de Tokens:** mantenha este arquivo abaixo de **150 linhas**. Atualize apenas quando a estrutura principal, entrypoints ou comandos mudarem.
+> **Token Efficiency Rule:** keep this file under **150 lines**. Update only when core structure, entrypoints, or commands change.
 
 - **Last Updated:** `<YYYY-MM-DD>`
-- **Stack:** `<stack-resumida>`
+- **Stack:** `<concise-stack>`
 
 ## Directory Layout
 ```text
 <root>/
-├── src/                # <responsabilidade principal>
-├── tests/              # <estrutura de testes>
-└── docs/               # Documentacao viva (project/, adr/)
+├── src/                # <main responsibility>
+├── tests/              # <test layout>
+└── docs/               # Living documentation (project/, adr/)
 ```
 
 ## Key Entrypoints
-- `<path/to/main>` — ponto de entrada da aplicação.
-- `<path/to/config>` — configuração principal / DI / rotas.
+- `<path/to/main>` — application entrypoint.
+- `<path/to/config>` — primary configuration / DI / routing.
 
 ## Core Modules
 | Module / Path | Responsibility | Key Files |
 | :--- | :--- | :--- |
-| `<path>` | `<o que faz>` | `<arquivos-chave>` |
+| `<path>` | `<what it does>` | `<key-files>` |
 
 ## Fast Commands (Token-Friendly)
 - **Build:** `<cmd>`
-- **Scoped Test:** `<cmd-com-filtro>`
+- **Scoped Test:** `<filtered-test-cmd>`
 - **Full Test:** `<cmd>`
 - **Lint:** `<cmd>`
 
 ## Known Hotspots / Gotchas
-- `<ponto sensível ou convenção não óbvia que evita erros da IA>`
+- `<sensitive area or non-obvious convention that prevents AI mistakes>`

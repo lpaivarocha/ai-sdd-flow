@@ -1,19 +1,20 @@
 # `ai-sdd-flow` — Repository Bootstrap Rules
 
-Você está dentro do repositório-fonte do **`ai-sdd-flow`**.
+You are inside the source repository of **`ai-sdd-flow`**.
 
-## 1. Se o usuário quer instalar, configurar ou verificar pré-requisitos do kit
-- Leia e siga integralmente `core/skills/sdd-setup/SKILL.md`.
-- Utilize `scripts/install.mjs` (`doctor`, `build`, `install`, `config`, `archive`).
+## 1. Installing, configuring, or verifying kit prerequisites
+- Read and follow `core/skills/sdd-setup/SKILL.md`.
+- Use `scripts/install.mjs` (`doctor`, `build`, `install`, `config`, `archive`, `scan-secrets`).
 
-## 2. Se o usuário quer evoluir o próprio `ai-sdd-flow`
-- **Fonte única de verdade:** faça todas as edições em `core/` e `adapters/` — nunca edite arquivos gerados em `dist/` manualmente.
-- Siga as diretrizes de `core/skills/sdd-meta-author/SKILL.md`:
-  - Mantenha `core/AGENTS.md` abaixo de **120 linhas**.
-  - Mantenha o `core/` 100% agnóstico de modelo e IDE (use `model_tier: fast | balanced | reasoning` em `core/agents/`).
-  - Respeite a convenção de idioma: explicações em **Português (PT-BR)**, código, arquivos, pastas e conceitos técnicos em **Inglês**.
-- Após alterações, valide com:
+## 2. Evolving `ai-sdd-flow` itself
+- **Single source of truth:** make all edits in `core/` and `adapters/` — never edit generated files in `dist/` manually.
+- Follow `core/skills/sdd-meta-author/SKILL.md`:
+  - Keep `core/AGENTS.md` under **120 lines**.
+  - Keep `core/` 100% model-agnostic and IDE-agnostic (use `model_tier: fast | balanced | reasoning` in `core/agents/`).
+  - Write `core/` in concise, LLM-first **English**; instruct agents to respond and write user-facing specs/plans in the **user's prompt language** (default: English) while keeping code, commits, file names, skills, agents, and technical terms in **English**.
+- After changes, validate with:
   ```bash
   node scripts/install.mjs doctor
   node scripts/install.mjs build
+  node --test --test-concurrency=1
   ```

@@ -2,42 +2,42 @@
 
 - **Work ID:** `<YYYYMMDD-slug>`
 - **Track:** `SDD Light` | `SDD Full`
-- **Spec Reference:** `./spec.md` *(ou `Inline (SDD Light)`)*
-- **UI Mockup Reference:** `None` *(ou `./scratch/mockup-<tela>.html` aprovado)*
-- **Base Branch:** `main` *(ou branch base escolhida pelo usuário)*
+- **Spec Reference:** `./spec.md` *(or `Inline (SDD Light)`)*
+- **UI Mockup Reference:** `None` *(or approved `./scratch/mockup-<screen>.html`)*
+- **Base Branch:** `main` *(or user-selected base branch)*
 - **Execution Mode:** `Autonomous` | `Supervised`
 - **Approval Status:** `Pending Approval` | `Approved`
-- **Approved At:** `<YYYY-MM-DD HH:MM ou Pending>`
+- **Approved At:** `<YYYY-MM-DD HH:MM or Pending>`
 
-## Scope & Acceptance Criteria *(Usar apenas em `SDD Light`; em `SDD Full` consultar `./spec.md`)*
-- **In Scope / Out of Scope:** `<resumo objetivo>`
-- **AC-01:** `<critério verificável>` (`unit` / `integration` / `build`)
+## Scope & Acceptance Criteria *(Use in `SDD Light` only; in `SDD Full`, see `./spec.md`)*
+- **In Scope / Out of Scope:** `<concise summary>`
+- **AC-01:** `<verifiable criterion>` (`unit` / `integration` / `build`)
 
 ## Technical Approach
-Resumo objetivo da arquitetura e estratégia de implementação.
+Concise overview of architecture and implementation strategy.
 
 ## Target Files (Scope Contract)
-> Apenas estes arquivos devem ser criados ou modificados na execução (salvo justificativa explícita).
+> Only these files should be created or modified during execution (unless explicitly justified).
 
 | Action | File Path | Responsibility |
 | :--- | :--- | :--- |
-| `CREATE` | `<path/to/new-file>` | `<responsabilidade>` |
-| `MODIFY` | `<path/to/existing-file>` | `<o que muda>` |
-| `TEST` | `<path/to/test-file>` | `<quais ACs cobre>` |
+| `CREATE` | `<path/to/new-file>` | `<responsibility>` |
+| `MODIFY` | `<path/to/existing-file>` | `<what changes>` |
+| `TEST` | `<path/to/test-file>` | `<ACs covered>` |
 
 ## AI-TDD & Verification Strategy
-- **Scoped Test Command:** `<comando rápido durante o loop Red -> Green>`
-- **Final Verification Commands:** `<suíte completa / lint / build / scan-secrets>`
+- **Scoped Test Command:** `<fast command used during the Red -> Green loop>`
+- **Final Verification Commands:** `<full suite / lint / build / scan-secrets>`
 
-## Tasks (Checklist Executável)
-> Execute em ordem, aplicando **AI-TDD** (Test → Implement → Verify) e marcando `[x]` somente após evidência real.
+## Tasks (Executable Checklist)
+> Execute in order using **AI-TDD** (Test → Implement → Verify), checking `[x]` only after real evidence.
 
-- [ ] **T-01** — `<descrição curta>` (`Covers: AC-01` | `Deps: none` | `Target: <arquivos>` | `Verify: <teste>`)
-- [ ] **T-02** — `<descrição curta>` (`Covers: AC-02` | `Deps: T-01` | `Target: <arquivos>` | `Verify: <teste>`)
-- [ ] **T-FINAL** — Rodar `sdd-verify` (`reviewer` em `SDD Light`; `scope-guard` + `reviewer` em `SDD Full`) e verificação completa.
+- [ ] **T-01** — `<short description>` (`Covers: AC-01` | `Deps: none` | `Target: <files>` | `Verify: <test>`)
+- [ ] **T-02** — `<short description>` (`Covers: AC-02` | `Deps: T-01` | `Target: <files>` | `Verify: <test>`)
+- [ ] **T-FINAL** — Run `sdd-verify` (`reviewer` in `SDD Light`; `scope-guard` + `reviewer` in `SDD Full`) and full verification.
 
 ## Risks & Mitigations
-- **Risk 1:** impacto e mitigação.
+- **Risk 1:** impact and mitigation.
 
 ## ADRs Required
-- `None` *(ou link para `docs/adr/XXXX-...md`)*
+- `None` *(or link to `docs/adr/XXXX-...md`)*

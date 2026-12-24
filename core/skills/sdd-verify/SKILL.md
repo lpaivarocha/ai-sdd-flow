@@ -1,42 +1,42 @@
 ---
 name: sdd-verify
 description: >-
-  Auditoria pos-implementacao: SDD Light usa reviewer unico; SDD Full combina scope-guard (fast), testes completos e reviewer.
+  Post-implementation audit: SDD Light uses a single reviewer; SDD Full combines scope-guard (fast), full tests, and reviewer.
 ---
 
 # Skill: `sdd-verify` (Scope Guard, QA & Independent Review)
 
-## Objetivo
-Validar com rigor e baixo viés que a implementação respeita o `plan.md` aprovado, passa em todos os testes/builds e atende a 100% dos `Acceptance Criteria`, calibrando o uso de subagents à trilha do work (`SDD Light` vs. `SDD Full`).
+## Objective
+Verify rigorously and without bias that the implementation matches the approved `plan.md`, passes all tests/builds, and satisfies 100% of `Acceptance Criteria`, calibrating subagent usage to the track (`SDD Light` vs. `SDD Full`).
 
-## Passo a Passo
+## Steps
 
-### 1. Atualizar Fase e Identificar Trilha
-- Atualize `.ai-works/<work>/session.md` para `Current Phase: Verify`.
-- Verifique `Track` em `.ai-works/<work>/plan.md` (`SDD Light` vs. `SDD Full`) e gere `git status --short` + `git diff --stat` / `git diff`.
+### 1. Update Phase & Identify Track
+- Update `.ai-works/<work>/session.md` to `Current Phase: Verify`.
+- Check `Track` in `.ai-works/<work>/plan.md` (`SDD Light` vs. `SDD Full`) and inspect `git status --short` + `git diff --stat` / `git diff`.
 
-### 2. Verificação Completa (Full Verification Commands)
-Execute os **Final Verification Commands** definidos em `plan.md` (suíte completa de testes, lint, typecheck, build e `scan-secrets`).
-- Se algum comando falhar, corrija e re-execute até ficar 100% verde.
+### 2. Full Verification Commands
+Run the **Final Verification Commands** defined in `plan.md` (full test suite, lint, typecheck, build, and `scan-secrets`).
+- If any command fails, fix and re-run until 100% green.
 
-### 3. Auditoria Independente (Calibrada por Trilha)
-- **Regra Anti-Telefone Sem Fio:** nunca substitua `spec.md`, `plan.md` ou `git diff` por resumos ao delegar — passe os caminhos para leitura direta no disco; em divergência, **o disco vence**.
-- **Cross-Family Review (Recomendado):** sempre que a IDE suportar, configure `agent_overrides.reviewer` no `model-map.json` do adaptador para usar uma família de modelo diferente da do implementador.
-- **Se `SDD Light` (`<= 5` arquivos, sem mudança estrutural):**
-  - **Dispense `scope-guard` separado** para economizar tokens.
-  - Delegue em **1 única chamada** ao agent **`reviewer`** (`model_tier: reasoning`) apontando para `plan.md` (no disco) + diff real do Git, pedindo para auditar **escopo (`Target Files`), aderência aos ACs, qualidade real dos testes (AI-TDD), bugs, edge cases e segurança**.
-- **Se `SDD Full` (`> 5` arquivos ou mudança estrutural):**
-  1. Delegue ao **`scope-guard`** (`model_tier: fast`) apontando para `spec.md`, `plan.md` e o diff real do Git:
-     - Se `FAIL` por **Critical Scope Drift**: reverta mudanças fora de escopo ou consulte o usuário.
-     - Se `FAIL` por **Missing Acceptance Criteria**: retorne para `sdd-implement` para fechar o gap com teste.
-  2. Delegue ao **`reviewer`** (`model_tier: reasoning`) em contexto limpo. Em mudanças grandes/críticas, acione em paralelo com **Lentes Focadas** somente leitura: `Correctness & Edge Cases`, `Security & Contracts` e `Test Quality & AI-TDD`.
+### 3. Independent Audit (Calibrated by Track)
+- **Anti-Telephone Rule:** never replace `spec.md`, `plan.md`, or `git diff` with summaries when delegating — pass file paths for direct reading from disk; if a summary conflicts with disk, **disk wins**.
+- **Cross-Family Review (Recommended):** whenever supported by the IDE, configure `agent_overrides.reviewer` in the adapter's `model-map.json` to run `reviewer` on a different model family than the implementer.
+- **If `SDD Light` (`<= 5` files, no structural change):**
+  - **Skip a separate `scope-guard`** to save tokens.
+  - Delegate in **1 single call** to **`reviewer`** (`model_tier: reasoning`) pointing to `plan.md` (on disk) + real Git diff to audit **scope (`Target Files`), AC compliance, test quality (AI-TDD), bugs, edge cases, and security**.
+- **If `SDD Full` (`> 5` files or structural change):**
+  1. Delegate to **`scope-guard`** (`model_tier: fast`) pointing to `spec.md`, `plan.md`, and real Git diff:
+     - If `FAIL` due to **Critical Scope Drift**: revert out-of-scope changes or consult the user.
+     - If `FAIL` due to **Missing Acceptance Criteria**: return to `sdd-implement` to close the gap with a test.
+  2. Delegate to **`reviewer`** (`model_tier: reasoning`) in a clean context. For large or high-risk changes, invoke in parallel with read-only **Focused Lenses**: `Correctness & Edge Cases`, `Security & Contracts`, and `Test Quality & AI-TDD`.
 
-**Tratamento de Findings:**
-- Corrija todos os itens `Blocker` e `Major` encontrados, revalidando os testes após a correção.
-- Avalie itens `Minor` se forem seguros e dentro do escopo; ignore `Nit` se gerar churn desnecessário.
+**Handling Findings:**
+- Fix all `Blocker` and `Major` findings and re-run tests after fixing.
+- Address `Minor` items when safe and within scope; skip `Nit` items that cause unnecessary churn.
 
-### 4. Relatório Final de Verificação
-Apresente ao usuário um resumo objetivo contendo:
-- Veredito do `scope-guard` (em `SDD Full`) e do `reviewer` (e itens corrigidos)
-- Resultado real dos testes/build/lint
-- Marque `T-FINAL` como `[x]` em `## Tasks` de `plan.md` e sinalize que está pronto para **`sdd-ship`**.
+### 4. Final Verification Report
+Present a concise summary to the user containing:
+- Verdict from `scope-guard` (in `SDD Full`) and `reviewer` (plus fixed items)
+- Real test/build/lint results
+- Mark `T-FINAL` as `[x]` in `plan.md` `## Tasks` and signal readiness for **`sdd-ship`**.

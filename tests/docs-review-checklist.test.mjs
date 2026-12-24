@@ -29,10 +29,10 @@ describe("ai-sdd-flow — Mandatory Documentation & README Review Checklist", ()
     assert.match(step2[0], /README\.md/);
     assert.match(step2[0], /docs\/project\/overview\.md/);
     assert.match(step2[0], /architecture\.md/);
-    assert.match(step2[0], /codebase-map\.md.*<= 150 linhas/);
+    assert.match(step2[0], /codebase-map\.md.*<= 150 lines/);
     assert.match(step2[0], /docs\/adr\//);
     assert.match(step2[0], /Status: Accepted/);
-    assert.match(step2[0], /Docs revisadas — sem necessidade de atualização/);
+    assert.match(step2[0], /Docs reviewed — no updates needed/);
   });
 
   it("AC-02: core/AGENTS.md Fast-Track includes short reminder to review README/docs", () => {
@@ -41,7 +41,7 @@ describe("ai-sdd-flow — Mandatory Documentation & README Review Checklist", ()
 
     const fastTrackLine = lines.find((line) => line.includes("Fast-Track"));
     assert.ok(fastTrackLine, "Missing Fast-Track rule in core/AGENTS.md");
-    assert.match(fastTrackLine, /revisar docs\/README/i);
+    assert.match(fastTrackLine, /review docs\/README/i);
   });
 
   it("AC-03: README.md documents Execution Mode, Base Branch, automatic PR, and docs/README review", () => {

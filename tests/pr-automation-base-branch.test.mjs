@@ -33,22 +33,22 @@ describe("ai-sdd-flow — Base Branch Sync & Automatic PR Creation", () => {
     assert.ok(step3, "Missing Step 3 (Approval Gate) in sdd-plan/SKILL.md");
     assert.match(step3[0], /Base Branch/);
     assert.match(step3[0], /Execution Mode/);
-    assert.match(step3[0], /registre `Base Branch`, `Execution Mode`/);
+    assert.match(step3[0], /record `Base Branch`, `Execution Mode`/);
   });
 
   it("AC-03: sdd-implement syncs origin/<base-branch>, checks clean working tree, handles existing branch and local fallback", () => {
     const { content, lines } = readLines("core/skills/sdd-implement/SKILL.md");
     assert.ok(lines.length <= 100, `sdd-implement/SKILL.md has ${lines.length} lines (budget <= 100)`);
 
-    const gate = content.match(/## Pré-Condição Obrigatória[\s\S]*?(?=## Passo a Passo)/);
+    const gate = content.match(/## Mandatory Pre-Conditions[\s\S]*?(?=## Steps)/);
     assert.ok(gate, "Missing Gate Check in sdd-implement/SKILL.md");
     assert.match(gate[0], /Base Branch/);
     assert.match(gate[0], /git fetch origin <base-branch>/);
     assert.match(gate[0], /git checkout --no-track -b feature\/<slug> origin\/<base-branch>/);
-    assert.match(gate[0], /fallback para `<base-branch>` local/i);
-    assert.match(gate[0], /working tree.*limpo/i);
-    assert.match(gate[0], /outro work.*nunca empilhe/i);
-    assert.match(gate[0], /já existir localmente/i);
+    assert.match(gate[0], /fallback to local `<base-branch>`/i);
+    assert.match(gate[0], /working tree is clean/i);
+    assert.match(gate[0], /another work.*never stack/i);
+    assert.match(gate[0], /already exists locally/i);
   });
 
   it("AC-04: sdd-ship protects custom Base Branch, syncs safely after commit, and automates non-interactive PR in Autonomous", () => {
@@ -57,7 +57,7 @@ describe("ai-sdd-flow — Base Branch Sync & Automatic PR Creation", () => {
 
     const step1 = content.match(/### 1\.[\s\S]*?(?=### 2\.)/);
     assert.ok(step1, "Missing Step 1 in sdd-ship/SKILL.md");
-    assert.match(step1[0], /`<base-branch>`, `main` ou `master`/);
+    assert.match(step1[0], /`<base-branch>`, `main`, or `master`/);
 
     const step3 = content.match(/### 3\.[\s\S]*?(?=### 4\.)/);
     assert.ok(step3, "Missing Step 3 in sdd-ship/SKILL.md");
@@ -67,10 +67,10 @@ describe("ai-sdd-flow — Base Branch Sync & Automatic PR Creation", () => {
     assert.match(step3[0], /git fetch origin <base-branch>/);
     assert.match(step3[0], /git rev-list --count HEAD\.\.origin\/<base-branch>/);
     assert.match(step3[0], /git merge --no-edit origin\/<base-branch>/);
-    assert.match(step3[0], /conflito, \*\*PARE\*\*/i);
+    assert.match(step3[0], /on conflict, \*\*STOP\*\*/i);
     assert.match(step3[0], /gh pr create --base <base-branch> --title/);
-    assert.match(step3[0], /Se `gh` não estiver instalado\/autenticado/i);
-    assert.match(step3[0], /Supervised.*peça confirmação explícita/i);
+    assert.match(step3[0], /If `gh` is not installed\/authenticated/i);
+    assert.match(step3[0], /Supervised.*explicit confirmation/i);
   });
 
   it("AC-05: plugin manifests are SemVer >= 1.6.0 and doctor/build propagate templates and skills to dist/*", () => {

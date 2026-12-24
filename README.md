@@ -1,184 +1,187 @@
 # AI SDD Flow (`ai-sdd-flow`)
 
-> O `ai-sdd-flow` é um plugin independente de modelo e multiplataforma para **SDD (Spec-Driven Development) com IA**, combinando **AI-TDD**, **Scope Guard**, **Model Tiering** e **Session Continuity**.
+> A model-agnostic, multi-IDE plugin for **Spec-Driven Development (SDD) with AI coding agents** — combining **AI-TDD**, **Scope Guard**, **Model Tiering**, and **Session Continuity**.
 
 ---
 
-## 1. A Ideia
+## 1. Why I Built This
 
-Trabalhar com agentes de IA no desenvolvimento de software costuma falhar por quatro motivos recorrentes:
+Working with AI coding agents on real software projects tends to break down in four predictable ways:
 
-1. **A IA pula direto para o código** sem alinhar requisitos, *edge cases* ou o que está fora de escopo — gerando retrabalho caro.
-2. **Contexto se perde entre sessões e ferramentas:** quando você pausa no fim do dia, troca de chat ou muda de IDE (ex.: Antigravity → GitHub Copilot), o agente precisa "redescobrir" o repositório inteiro e queima dezenas de milhares de tokens.
-3. **Execução sem freios gera *Scope Drift*:** no modo autônomo, o agente começa a alterar arquivos não pedidos ou declara tarefas prontas sem evidência real de testes.
-4. **Acoplamento a uma única ferramenta:** suas regras, skills e agentes ficam presos ao formato de uma IDE específica.
+1. **The agent jumps straight into code** before requirements, edge cases, or out-of-scope boundaries are clear — leading to expensive rework.
+2. **Context gets lost across sessions and tools:** when you pause at the end of the day, open a clean chat, or switch IDEs (e.g., Antigravity → GitHub Copilot), the agent rediscovers the repository from scratch and burns tens of thousands of tokens.
+3. **Unchecked autonomy causes *Scope Drift*:** in autonomous mode, agents edit files nobody asked for or mark tasks complete without real test evidence.
+4. **Tool lock-in:** your rules, prompts, skills, and subagents stay trapped in a single IDE's proprietary format.
 
-O **`ai-sdd-flow`** resolve isso transformando seu jeito de trabalhar em um **contrato estruturado em arquivos simples (Markdown)** — dividido entre um **Core 100% portável** e **Adaptadores finos** para **Antigravity**, **GitHub Copilot** e **Claude Code**.
-
----
-
-## 2. Objetivo
-
-Padronizar o ciclo completo de engenharia assistida por IA para que qualquer demanda — de um ajuste simples a uma feature complexa — siga um processo **previsível, auditável, testável e retomável de onde parou**, independente do modelo (Gemini, Claude, GPT) ou da plataforma que você estiver usando.
+I built **`ai-sdd-flow`** to turn my AI-assisted workflow into a **plain-Markdown engineering contract** — split between a **100% portable Core** (`core/`) and **thin platform adapters** (`adapters/`) for **Antigravity**, **GitHub Copilot**, and **Claude Code**.
 
 ---
 
-## 3. Ganhos Reais em Usá-lo
+## 2. Goal
 
-| Ganho | Como o `ai-sdd-flow` entrega na prática |
+Bring structure, predictability, and auditability to AI-assisted engineering so any task — from a 1-file fix to a multi-module feature — is **specified before coding, verified with real tests, guarded against scope drift, and resumable across sessions**, regardless of the model (Gemini, Claude, GPT) or IDE you use.
+
+---
+
+## 3. What It Delivers in Practice
+
+| Pillar | How `ai-sdd-flow` delivers it |
 | :--- | :--- |
-| **Economia de Tokens** | `AGENTS.md` ultra-enxuto (< 120 linhas), *Progressive Disclosure* nas skills, `codebase-map.md` compacto (< 150 linhas), `Target Files` explícitos no plano, testes escopados e **Model Tiering** (`fast` para exploração/checagem de escopo, `reasoning` só onde precisa). |
-| **Continuidade Real de Sessão** | Cada trabalho gera um `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* no topo + `Interaction Log` *append-only* no rodapé com prompts/respostas literais do usuário e perguntas objetivas da IA). Na retomada (`resume`), o agente lê só o cabeçalho (`linhas 1–55`) para economizar tokens. |
-| **Autonomia com Controle** | **Modo Interativo** na concepção (`sdd-spec` + `sdd-plan`) → **Approval Gate** obrigatório (onde você escolhe a **`Base Branch`** e o **`Execution Mode`**: `Autonomous` ou `Supervised`) → execução em `sdd-implement` auditada por um **`scope-guard`** independente contra o `git diff`. |
-| **Qualidade Testável (`AI-TDD`)** | Todo `Acceptance Criterion` nasce com estratégia de verificação. A IA segue **Test → Implement → Verify** e nunca marca uma task concluída sem evidência real de execução. |
-| **Zero Poluição, PR Automático e Docs Vivas** | Documentação viva (`docs/project/`, `docs/adr/`) fica versionada e revisada junto com o `README.md` no `sdd-ship`; `.ai-works/` fica no `.gitignore` (com archive opcional). Nenhum commit vai direto para `main`/`master` (nem para a `Base Branch` escolhida) — o agente sincroniza a base, cria `feature/<slug>` ou `hotfix/<slug>` e, em modo `Autonomous`, abre o **Pull Request** automaticamente via `gh pr create`. |
-| **Portabilidade Multi-IDE** | Uma única fonte de verdade (`core/`) compilada para **Antigravity** (plugin nativo), **GitHub Copilot** (`.github/`) e **Claude Code** (adaptador mínimo customizável). |
+| **Token Efficiency** | Ultra-lean `AGENTS.md` (< 120 lines), *Progressive Disclosure* in skills, compact `codebase-map.md` (< 150 lines), explicit `Target Files`, scoped tests during implementation, and **Model Tiering** (`fast` for exploration/scope checks, `reasoning` only where it pays off). |
+| **Real Session Continuity** | Each work keeps a `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* header + append-only `Interaction Log` with verbatim user prompts/answers). On `resume`, the agent reads only **lines 1–55** to stay token-efficient. |
+| **Controlled Autonomy** | **Interactive Discovery** (`sdd-spec` + `sdd-plan`) → mandatory **Approval Gate** (where you pick the **`Base Branch`** and **`Execution Mode`**: `Autonomous` or `Supervised`) → `sdd-implement` audited independently by `scope-guard` and `reviewer`. |
+| **Testable Quality (`AI-TDD`)** | Every `Acceptance Criterion` defines a verification strategy upfront. The agent follows **Test → Implement → Verify** and never marks a task done without real execution evidence. |
+| **Clean Git, Automatic PRs & Living Docs** | Living docs (`docs/project/`, `docs/adr/`) stay versioned and are reviewed alongside `README.md` during `sdd-ship`; `.ai-works/` stays gitignored (with optional archiving). No direct commits to `main`/`master` (or your chosen `Base Branch`) — the agent syncs the base, creates `feature/<slug>` or `hotfix/<slug>`, runs `scan-secrets`, and in `Autonomous` mode opens the **Pull Request** automatically via `gh pr create`. |
+| **Multi-IDE Portability & Language Adaptation** | One source of truth (`core/`) compiled into **Antigravity** (native plugin), **GitHub Copilot** (`.github/`), and **Claude Code** (customizable adapter). Core instructions are written in lean, LLM-first English, while the agent responds and writes user-facing plans/specs in **your prompt language** (English, Portuguese, French, etc.). |
 
 ---
 
-## 4. Como o Fluxo Funciona
+## 4. How the Workflow Operates
 
-O kit opera em **três trilhas** para evitar burocracia e economizar tokens:
+The kit uses **three tracks** to avoid unnecessary bureaucracy and save tokens:
 
-- **`Fast-Track` (`<= 2` arquivos, baixo risco):** ajuste simples/bugfix isolado → confirmar entendimento, criar branch `hotfix/*`/`feature/*`, alterar com escopo mínimo, testar, revisar `README.md`/`docs/` se alterar uso/comandos/config e abrir PR (sem `.ai-works/` nem subagents).
-- **`SDD Light` (`3–5` arquivos, sem mudança estrutural):** `.ai-works/<YYYYMMDD-slug>/plan.md` unificado (`Scope`, `AC-XX`, `Target Files` e `Tasks`) + `session.md`, mantendo **Approval Gate** e usando apenas **1** subagent (`reviewer`) no `sdd-verify`.
-- **`SDD Full` (`> 5` arquivos ou mudança arquitetural):** fluxo completo:
+- **`Fast-Track` (`<= 2` files, low risk):** small fix or isolated change → confirm understanding, create `hotfix/*`/`feature/*`, apply minimal edit + test, review `README.md`/`docs/` if usage/commands/config changed, run `scan-secrets`, and open a PR (no `.ai-works/`, no subagents).
+- **`SDD Light` (`3–5` files, no structural change):** unified `.ai-works/<YYYYMMDD-slug>/plan.md` (`Scope`, `AC-XX`, `Target Files`, `Tasks`) + `session.md`, keeping the **Approval Gate** and using only **1** subagent (`reviewer`) in `sdd-verify`.
+- **`SDD Full` (`> 5` files or architectural change):** full lifecycle:
 
 ```mermaid
 flowchart LR
-    Init["sdd-init\n(Bootstrap + codebase-map)"] --> Spec["sdd-spec\n(Modo Interativo)"]
-    Spec --> Plan["sdd-plan\n(plan.md com Tasks + ADRs)"]
+    Init["sdd-init\n(Bootstrap + codebase-map)"] --> Spec["sdd-spec\n(Interactive Discovery)"]
+    Spec --> Plan["sdd-plan\n(Unified plan.md + Tasks + ADRs)"]
     Plan --> Gate{"Approval Gate"}
-    Gate -->|"Aprovado"| Impl["sdd-implement\n(Modo Autonomo + AI-TDD)"]
+    Gate -->|"Approved"| Impl["sdd-implement\n(Autonomous + AI-TDD)"]
     Impl <--> Sess["sdd-session\n(Checkpoint / Resume)"]
     Impl --> Verify["sdd-verify\n(scope-guard + reviewer)"]
-    Verify --> Ship["sdd-ship\n(PR, docs vivas, close & archive)"]
+    Verify --> Ship["sdd-ship\n(scan-secrets, docs, PR & close)"]
 ```
 
 ---
 
-## 5. Como Entrar em Ação após Clonar (Setup & Pré-requisitos)
+## 5. Getting Started (Setup & Prerequisites)
 
-### Pré-requisitos
+### Prerequisites
 - **Git**
-- **Node.js >= 18** *(o instalador `scripts/install.mjs` usa apenas módulos nativos do Node — zero `npm install`)*
+- **Node.js >= 18** *(the CLI `scripts/install.mjs` uses Node built-ins only — zero `npm install`)*
 
-### Caminho 1 — Assistido pela IA (Recomendado)
-1. Clone o repositório:
+### Option 1 — AI-Assisted Setup (Recommended)
+1. Clone the repository:
    ```bash
    git clone https://github.com/lpaivarocha/ai-sdd-flow.git
    ```
-2. Abra a pasta `ai-sdd-flow` no **Antigravity**, **GitHub Copilot** ou **Claude Code** e peça:
-   > *"Execute a skill `sdd-setup` para verificar pré-requisitos e instalar o `ai-sdd-flow`."*
-3. A IA vai checar Git/Node (e ajudar a instalar o que faltar sob sua confirmação), rodar o `doctor`, instalar o plugin local e configurar suas preferências (incluindo o repositório opcional de archive).
+2. Open `ai-sdd-flow` in **Antigravity**, **GitHub Copilot**, or **Claude Code** and ask:
+   > *"Run the `sdd-setup` skill to check prerequisites and install `ai-sdd-flow`."*
+3. The agent checks Git/Node, runs `doctor`, installs the local plugin/adapters, and configures your preferences (including an optional archive repo).
 
-### Caminho 2 — Via CLI direto (1 minuto)
+### Option 2 — Direct CLI (1 minute)
 ```bash
-# 1. Verificar pre-requisitos e integridade do kit
+# 1. Verify prerequisites and kit integrity
 node scripts/install.mjs doctor
 
-# 2. Instalar como plugin global no Antigravity (~/.gemini/config/plugins/ai-sdd-flow)
+# 2. Install as a global Antigravity plugin (~/.gemini/config/plugins/ai-sdd-flow)
 node scripts/install.mjs install antigravity --global
 
-# 3. (Opcional) Aplicar adaptador do GitHub Copilot em um projeto especifico
-node scripts/install.mjs install copilot --target /caminho/do/seu-projeto
+# 3. (Optional) Install GitHub Copilot adapter into a target project
+node scripts/install.mjs install copilot --target /path/to/your-project
 
-# 4. (Opcional) Aplicar adaptador minimo customizavel do Claude Code em um projeto
-node scripts/install.mjs install claude --target /caminho/do/seu-projeto
+# 4. (Optional) Install minimal customizable Claude Code adapter into a target project
+node scripts/install.mjs install claude --target /path/to/your-project
 
-# 5. (Opcional) Configurar repositorio privado para arquivar works encerrados
-node scripts/install.mjs config --archive-repo /caminho/do/ai-works-history
+# 5. (Optional) Configure a private repository for archiving closed works
+node scripts/install.mjs config --archive-repo /path/to/ai-works-history
 
-# 6. Verificar arquivos candidatos a commit contra vazamento de secrets/senhas
-node scripts/install.mjs scan-secrets --target /caminho/do/seu-projeto
+# 6. Scan candidate commit files for leaked secrets/credentials
+node scripts/install.mjs scan-secrets --target /path/to/your-project
 ```
 
 ---
 
-## 6. Estrutura Criada dentro de cada Projeto-Alvo (`sdd-init`)
+## 6. Structure Created Inside Target Projects (`sdd-init`)
 
-Ao iniciar um trabalho SDD em um projeto que ainda não possui a estrutura, o agente detecta automaticamente e oferece executar `sdd-init`:
+When starting an SDD task in a project without this layout, the agent detects it and offers to run `sdd-init`:
 
 ```text
-<seu-projeto>/
-├── AGENTS.md                              # Versionado: stack, comandos e regras locais
-├── .gitignore                             # Recebe `.ai-works/` automaticamente
-├── docs/                                  # Versionado: memoria viva do projeto
+<your-project>/
+├── AGENTS.md                              # Versioned: stack, commands, and local rules
+├── .gitignore                             # Automatically adds `.ai-works/`
+├── docs/                                  # Versioned: living project memory
 │   ├── project/
 │   │   ├── overview.md
 │   │   ├── architecture.md
-│   │   └── codebase-map.md                # Compacto (<= 150 linhas) para economizar tokens
+│   │   └── codebase-map.md                # Compact (<= 150 lines) for token efficiency
 │   └── adr/                               # Architecture Decision Records
-└── .ai-works/                             # NAO versionado (gitignored)
-    └── 20261212-create-customer-screen/   # Um diretorio por work (YYYYMMDD-slug)
-        ├── spec.md                        # O QUE e POR QUE (SDD Full; opcional no SDD Light)
-        ├── plan.md                        # COMO (Target Files, AI-TDD, Tasks e Approval Status)
-        ├── session.md                     # Save-game (topo <=55 linhas) + Modelos + Interaction Log + metricas
-        └── scratch/                       # Arquivos temporarios usados durante o plano
+└── .ai-works/                             # NOT versioned (gitignored)
+    └── 20261212-create-customer-screen/   # One directory per work (YYYYMMDD-slug)
+        ├── spec.md                        # WHAT and WHY (SDD Full; optional in SDD Light)
+        ├── plan.md                        # HOW (Target Files, AI-TDD, Tasks, Approval Status)
+        ├── session.md                     # Save-game (header <= 55 lines) + Models + Interaction Log
+        └── scratch/                       # Temporary files & optional UI HTML mockups
 ```
 
-Ao fechar o work (`sdd-session close`), o `session.md` consolida o **esforço real (`effort_minutes`)**, a **estimativa transparente de tokens (`tokens_estimated` + `tokens_actual` opcional)** e os **modelos de IA usados pelo orquestrador e subagents**, podendo arquivar a pasta inteira no seu repositório privado de histórico via:
+When closing a work (`sdd-session close`), `session.md` consolidates **real effort (`effort_minutes`)**, **token estimates (`tokens_estimated` + optional `tokens_actual`)**, and **AI models used by orchestrator and subagents**, and can archive the folder into your private history repo:
 
 ```bash
-node scripts/install.mjs archive --work "/caminho/do/projeto/.ai-works/20261212-create-customer-screen"
+node scripts/install.mjs archive --work "/path/to/project/.ai-works/20261212-create-customer-screen"
 ```
 
 ---
 
-## 7. Catálogo de Skills e Agents
+## 7. Skills & Agents Catalog
 
 ### Skills (`core/skills/`)
-| Skill | Fase / Finalidade |
+| Skill | Phase / Purpose |
 | :--- | :--- |
-| **`sdd-setup`** | Verifica pré-requisitos, instala runtimes ausentes (com confirmação), roda `doctor` e instala adaptadores. |
-| **`sdd-init`** | Bootstrap SDD de projetos novos (*greenfield*) ou existentes (*brownfield*) + `codebase-map.md`. |
-| **`sdd-spec`** | Modo interativo de concepção: entrevista estruturada, sugestão opcional de protótipo HTML em `scratch/` para novas telas de UI e `spec.md` com `Acceptance Criteria` testáveis. |
-| **`sdd-plan`** | Design técnico (`plan.md` unificado com `Target Files`, `UI Mockup Reference` opcional e `Tasks`) para `SDD Light` ou `SDD Full`, ADRs e **Approval Gate** obrigatório (definindo `Base Branch` e `Execution Mode`: `Autonomous` ou `Supervised`). |
-| **`sdd-implement`** | Execução dentro do plano aprovado com **AI-TDD**, sync seguro com `origin/<base-branch>`, criação de branch isolada e testes escopados. |
-| **`sdd-session`** | *Save-game* (`checkpoint`), retomada econômica (`resume` linhas `1–55`), *Milestone Flush* no `Interaction Log` e `close` com métricas, modelos usados e archive. |
-| **`sdd-verify`** | Verificação independente calibrada pela trilha (regra Anti-Telefone Sem Fio): `SDD Light` usa apenas `reviewer`; `SDD Full` combina `scope-guard` (`fast`) + testes completos + `reviewer` (`reasoning`, com suporte a **Lentes Focadas** e **Cross-Family Review** via `agent_overrides`). |
-| **`sdd-ship`** | Proteção da `Base Branch`/`main` (`feature/*`/`hotfix/*`), gate obrigatório `scan-secrets`, revisão obrigatória de `README.md` e `docs/`, sync + PR automático (`gh pr create` em `Autonomous`) e `close`. |
-| **`sdd-meta-author`** | Governança para criar e evoluir novas skills, agents e rules mantendo portabilidade e baixo custo de tokens. |
+| **`sdd-setup`** | Checks prerequisites, installs missing runtimes (with confirmation), runs `doctor`, and installs adapters. |
+| **`sdd-init`** | Bootstraps SDD in *greenfield* or *brownfield* projects + creates `codebase-map.md`. |
+| **`sdd-spec`** | Interactive discovery: structured interview, optional self-contained HTML UI prototype in `scratch/` for new screens, and testable `spec.md`. |
+| **`sdd-plan`** | Technical design (unified `plan.md` with `Target Files`, optional `UI Mockup Reference`, and `Tasks` with `Deps`) for `SDD Light` or `SDD Full`, ADRs, and mandatory **Approval Gate** (`Base Branch` + `Execution Mode`: `Autonomous` or `Supervised`). |
+| **`sdd-implement`** | Plan execution with **AI-TDD**, safe sync with `origin/<base-branch>`, isolated branch creation, and scoped tests. |
+| **`sdd-session`** | *Save-game* (`checkpoint`), token-efficient `resume` (lines `1–55`), *Milestone Flush* on `Interaction Log`, and `close` with metrics, models used, and archive. |
+| **`sdd-verify`** | Track-calibrated independent verification (**Anti-Telephone Rule** — disk is source of truth): `SDD Light` uses a single `reviewer`; `SDD Full` combines `scope-guard` (`fast`) + full tests + `reviewer` (`reasoning`, supporting **Focused Lenses** and **Cross-Family Review** via `agent_overrides`). |
+| **`sdd-ship`** | `Base Branch`/`main` protection (`feature/*`/`hotfix/*`), mandatory `scan-secrets` gate, mandatory `README.md` & `docs/` review, sync + automatic PR (`gh pr create` in `Autonomous`), and `close`. |
+| **`sdd-meta-author`** | Governance for creating and evolving skills, agents, and rules while keeping portability and low token cost. |
 
-### Agents (`core/agents/`) e `Model Tiering`
-| Agent | `model_tier` | Papel |
+### Agents (`core/agents/`) & `Model Tiering`
+| Agent | `model_tier` | Role |
 | :--- | :--- | :--- |
-| **`explorer`** | `fast` | Mapeia repositórios *brownfield* e devolve síntese compacta sem poluir o contexto principal. |
-| **`scope-guard`** | `fast` | Audita `git diff` contra `spec.md` e `plan.md`, detectando `Scope Drift` e critérios faltantes. |
-| **`architect`** | `reasoning` | Compara 2–3 caminhos (incluindo *"não construir / reusar"*), expõe a premissa mais arriscada, propõe `Target Files` e ADRs. |
-| **`reviewer`** | `reasoning` | Executa `Code Review` independente lendo direto do disco (suporta **Lentes Focadas** no `SDD Full` e *Cross-Family* via `agent_overrides` no `model-map.json`). |
+| **`explorer`** | `fast` | Maps *brownfield* repositories and returns a compact synthesis without polluting main context. |
+| **`scope-guard`** | `fast` | Audits real `git diff` against `spec.md` and `plan.md` directly from disk, catching `Scope Drift` and missing ACs. |
+| **`architect`** | `reasoning` | Compares 2–3 paths (including *"do not build / reuse existing"*), surfaces the `Riskiest Assumption`, defines `Target Files`, and proposes ADRs. |
+| **`reviewer`** | `reasoning` | Independent `Code Review` reading directly from disk (supports **Focused Lenses** in `SDD Full` and *Cross-Family* overrides via `agent_overrides` in `model-map.json`). |
 
 ---
 
-## 8. Arquitetura do Repositório `ai-sdd-flow`
+## 8. Repository Architecture
 
 ```text
 ai-sdd-flow/
-├── AGENTS.md               # Bootstrap para agentes que abrem este repositorio
+├── AGENTS.md               # Bootstrap rules for agents working on this repo
 ├── README.md
-├── core/                   # Fonte unica de verdade (agnostica de modelo/IDE)
-│   ├── AGENTS.md           # Regras sempre ativas (<= 120 linhas)
-│   ├── skills/             # 9 skills no padrao aberto SKILL.md
-│   ├── agents/             # 4 agents com model_tier abstrato
-│   └── templates/          # 8 templates SDD e session.md
-├── adapters/               # Camada fina por plataforma
+├── LICENSE                 # MIT License
+├── core/                   # Single source of truth (model- and IDE-agnostic)
+│   ├── AGENTS.md           # Always-on core rules (<= 120 lines)
+│   ├── skills/             # 9 skills in open SKILL.md format
+│   ├── agents/             # 4 agents with abstract model_tier
+│   └── templates/          # 8 SDD & session.md templates
+├── adapters/               # Thin platform layers
 │   ├── antigravity/        # plugin.json + model-map.json
 │   ├── copilot/            # header.md + model-map.json
 │   └── claude-code/        # plugin.json + CLAUDE.md.tmpl + model-map.json
+├── docs/                   # Living docs, ADRs, and visual assets
+├── tests/                  # Zero-dependency native test suite (node:test)
 └── scripts/
-    └── install.mjs         # CLI zero-dependency (doctor, build, install, config, archive, scan-secrets)
+    └── install.mjs         # Zero-dependency CLI (doctor, build, install, config, archive, scan-secrets)
 ```
 
 ---
 
-## 9. Convenção de Idioma e Evolução
+## 9. Language Convention & Contributing
 
-- **Explicações, documentação e comunicação com o usuário:** Português (PT-BR).
-- **Conceitos técnicos, acrônimos, código, nomes de arquivos, pastas, skills e agents:** Inglês.
-- **Para evoluir o kit:** edite apenas `core/` ou `adapters/` (nunca `dist/`), siga `core/skills/sdd-meta-author/SKILL.md` e rode `node scripts/install.mjs doctor` e `node scripts/install.mjs build`.
+- **Repository & Core (`core/`, `adapters/`, `docs/`, code, commits):** concise, LLM-first **English**.
+- **Runtime Interaction:** agents adapt to the **user's prompt language** (default: English) for explanations, specs, and plans, while keeping code, commits, file names, and technical terms in English.
+- **Evolving the kit:** edit only `core/` or `adapters/` (never `dist/`), follow `core/skills/sdd-meta-author/SKILL.md`, and validate with `node scripts/install.mjs doctor`, `node scripts/install.mjs build`, and `node --test --test-concurrency=1`.
 
 ---
 
-## 10. Licença
+## 10. License
 
-Distribuído sob a licença **MIT**. Veja [LICENSE](./LICENSE) para mais detalhes.
+Distributed under the **MIT License**. See [LICENSE](./LICENSE) for details.

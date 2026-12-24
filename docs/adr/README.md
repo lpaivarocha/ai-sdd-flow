@@ -1,3 +1,3 @@
 # Architecture Decision Records (`docs/adr/`)
 
-Este diretório armazena os **ADRs** (*Architecture Decision Records*) do `ai-sdd-flow`, seguindo o template em `core/templates/adr.md`.
+This directory stores the **ADRs** (*Architecture Decision Records*) for `ai-sdd-flow`, following the template in `core/templates/adr.md`.

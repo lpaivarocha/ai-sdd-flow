@@ -70,10 +70,10 @@ describe("ai-sdd-flow — Session Interaction Log & Pre-Commit Secret Scan", () 
     assert.match(content, /^name:\s*sdd-session$/m);
     assert.match(content, /Interaction Log/);
 
-    const resumeMatch = content.match(/### Modo 2: `resume`[\s\S]*?(?=### Modo 3:|$)/);
-    assert.ok(resumeMatch, "Missing Modo 2: resume section");
-    assert.match(resumeMatch[0], /1[–-]55/, "Modo 2: resume must specify reading lines 1-55");
-    assert.match(resumeMatch[0], /Interaction Log/, "Modo 2: resume must explain on-demand Interaction Log read");
+    const resumeMatch = content.match(/### Mode 2: `resume`[\s\S]*?(?=### Mode 3:|$)/);
+    assert.ok(resumeMatch, "Missing Mode 2: resume section");
+    assert.match(resumeMatch[0], /1[–-]55/, "Mode 2: resume must specify reading lines 1-55");
+    assert.match(resumeMatch[0], /Interaction Log/, "Mode 2: resume must explain on-demand Interaction Log read");
   });
 
   it("AC-03: sdd-spec, sdd-plan, and sdd-implement log interactions and stay <= 100 lines", () => {
@@ -233,7 +233,7 @@ describe("ai-sdd-flow — Session Interaction Log & Pre-Commit Secret Scan", () 
     assert.ok(ship.lines.length <= 100, `sdd-ship/SKILL.md has ${ship.lines.length} lines (budget <= 100)`);
     assert.match(ship.content, /scan-secrets/);
     assert.match(ship.content, /mascar|mask/i);
-    assert.match(ship.content, /decid|decisão|pergunt/i);
+    assert.match(ship.content, /decision|ask the user/i);
   });
 
   it("AC-06: doctor, build, multi-IDE dist propagation, and repo self scan-secrets succeed", () => {

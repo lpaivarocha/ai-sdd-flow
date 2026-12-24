@@ -1,25 +1,25 @@
 # UI Mockup Guide (Progressive Disclosure)
 
-> Leia este guia **apenas** quando o work envolver uma **nova tela ou redesign relevante de UI/frontend** e o usuário aceitar validar um mockup antes da implementação.
+> Read this guide **only** when a work involves a **new UI screen or major frontend redesign** and the user agrees to validate a mockup before implementation.
 
-## Objetivo
-Validar rapidamente layout, hierarquia visual, ações principais e estados críticos com o usuário **antes** de escrever código de produção — usando o protótipo aprovado como referência concreta para o `sdd-implement`.
+## Objective
+Quickly validate layout, visual hierarchy, primary actions, and critical UI states with the user **before** writing production code — using the approved prototype as a concrete visual reference for `sdd-implement`.
 
-## Formato Padrão: Protótipo HTML Estático Auto-Contido
-1. **Local:** salve em `.ai-works/<YYYYMMDD-slug>/scratch/mockup-<tela>.html` *(gitignored; arquivado com o work no `close` opcional)*.
-2. **Auto-contido:** arquivo HTML único com CSS/JS inline mínimos, sem dependências externas obrigatórias e sem chamadas reais de API (use dados fictícios realistas).
-3. **Alternador de Estados Críticos:** inclua uma barra discreta no topo para o usuário alternar e validar visualmente os estados essenciais:
-   - `default` (caminho feliz com dados realistas)
-   - `loading` (skeleton ou indicador de carregamento)
-   - `empty` (estado vazio com CTA claro)
-   - `error` (mensagem de erro e ação de recuperação)
-4. **Responsividade básica:** garanta leitura confortável em desktop e mobile quando aplicável.
+## Default Format: Self-Contained Static HTML Prototype
+1. **Location:** save at `.ai-works/<YYYYMMDD-slug>/scratch/mockup-<screen>.html` *(gitignored; archived with the work on optional `close`)*.
+2. **Self-contained:** single HTML file with minimal inline CSS/JS, zero required external dependencies, and no real API calls (use realistic mock data).
+3. **Critical States Switcher:** include a compact top bar allowing the user to toggle and inspect essential states:
+   - `default` (happy path with realistic data)
+   - `loading` (skeleton or loading indicator)
+   - `empty` (empty state with clear CTA)
+   - `error` (error message and recovery action)
+4. **Basic responsiveness:** ensure clean readability on desktop and mobile when applicable.
 
-## Alternativas Permitidas (Escolha do Usuário)
-- **Wireframe ASCII / Markdown:** para telas simples, modais ou ajustes rápidos de campos, salve em `.ai-works/<YYYYMMDD-slug>/scratch/mockup-<tela>.md` ou apresente direto no chat.
-- **Referência externa:** se o usuário já forneceu Figma, print ou design pronto, não duplique o mockup — apenas registre a referência no `plan.md`.
+## Allowed Alternatives (User Choice)
+- **ASCII / Markdown Wireframe:** for simple screens, modals, or quick field layout checks, save at `.ai-works/<YYYYMMDD-slug>/scratch/mockup-<screen>.md` or display inline in chat.
+- **External Reference:** if the user already provides Figma, screenshots, or an existing design, do not duplicate the mockup — record the reference directly in `plan.md`.
 
-## Regras de Ouro
-- **Descartável por definição (contrato visual):** o mockup serve para alinhar layout e comportamento, nunca para replicar o framework inteiro do projeto. No `sdd-implement`, implemente o código de produção limpo respeitando o design system e a arquitetura real do repositório.
-- **Não-bloqueante:** sempre ofereça como sugestão; se o usuário preferir pular, siga direto para `spec.md`/`plan.md`.
-- **Vínculo com o plano:** após validação do usuário, registre o caminho (ex.: `./scratch/mockup-<tela>.html`) no campo `UI Mockup Reference` do `plan.md`.
+## Golden Rules
+- **Disposable visual contract:** the mockup aligns layout and behavior — never replicate the project's full framework inside it. In `sdd-implement`, build clean production code following the repository's real design system and architecture.
+- **Non-blocking:** always offer as a suggestion; if the user prefers to skip, proceed directly to `spec.md`/`plan.md`.
+- **Link in plan:** once validated by the user, record the path (e.g., `./scratch/mockup-<screen>.html`) under `UI Mockup Reference` in `plan.md`.

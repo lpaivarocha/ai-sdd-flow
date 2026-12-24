@@ -1,47 +1,47 @@
 ---
 name: sdd-implement
 description: >-
-  Executa o plan.md aprovado em modo autonomo com AI-TDD, protecao de branch (feature/*) e testes escopados.
+  Executes approved plan.md autonomously with AI-TDD, branch protection (feature/*), and scoped tests.
 ---
 
 # Skill: `sdd-implement` (Autonomous Execution & AI-TDD)
 
-## Objetivo
-Executar a checklist `## Tasks` do `plan.md` aprovado com máxima autonomia, qualidade determinística (AI-TDD) e aderência estrita aos `Target Files`.
+## Objective
+Execute the `## Tasks` checklist in the approved `plan.md` with high autonomy, deterministic quality (AI-TDD), and strict adherence to `Target Files`.
 
-## Pré-Condição Obrigatória (Gate Check)
-Antes de alterar qualquer arquivo:
-1. Leia `.ai-works/<work>/plan.md` e verifique `Approval Status: Approved` e `Execution Mode` (`Autonomous` ou `Supervised`; se ausente ou `Pending`, assuma `Supervised` por segurança).
-2. **Se NÃO estiver aprovado**, pare imediatamente e retorne ao **Approval Gate** de `sdd-plan`.
-3. **Proteção de Branch (`main`/`master`) e Sincronização com `Base Branch`:** leia `Base Branch` em `plan.md` (padrão `main`, ou `master` se `main` não existir). Se o repositório Git já possui commits:
-   - Se já estiver em uma branch `feature/*` ou `hotfix/*` dedicada a **este** work, reutilize-a.
-   - Caso contrário (estando em `<base-branch>`, `main` ou `master`, ou em uma branch `feature/*` / `hotfix/*` antiga de **outro work** — nunca empilhe um work novo sobre outro!), confirme que o *working tree* está limpo (se houver alterações não commitadas, **PARE** e avise o usuário). Se a branch `feature/<slug>` (ou `hotfix/<slug>`) já existir localmente para este work, faça `git checkout <branch>`; senão execute `git fetch origin <base-branch>` e crie/troque automaticamente para `feature/<slug>` a partir de `origin/<base-branch>` via `git checkout --no-track -b feature/<slug> origin/<base-branch>` (fallback para `<base-branch>` local se não houver remote `origin`) — em `Autonomous`, ou mediante confirmação breve em `Supervised` — usando o `<slug>` do work antes de alterar qualquer arquivo (código ou testes).
+## Mandatory Pre-Conditions (Gate Check)
+Before editing any file:
+1. Read `.ai-works/<work>/plan.md` and verify `Approval Status: Approved` and `Execution Mode` (`Autonomous` or `Supervised`; if missing or `Pending`, default to `Supervised` for safety).
+2. **If NOT approved**, stop immediately and return to the `sdd-plan` **Approval Gate**.
+3. **Branch Protection (`main`/`master`) & `Base Branch` Sync:** read `Base Branch` in `plan.md` (default `main`, or `master` if `main` does not exist). When the Git repository already has commits:
+   - If already on a dedicated `feature/*` or `hotfix/*` branch for **this** work, reuse it.
+   - Otherwise (if on `<base-branch>`, `main`, `master`, or an old `feature/*` / `hotfix/*` branch from **another work** — never stack a new work on top of another!), verify the working tree is clean (if uncommitted changes exist, **STOP** and notify the user). If `feature/<slug>` (or `hotfix/<slug>`) already exists locally for this work, run `git checkout <branch>`; otherwise run `git fetch origin <base-branch>` and create/switch to `feature/<slug>` from `origin/<base-branch>` via `git checkout --no-track -b feature/<slug> origin/<base-branch>` (fallback to local `<base-branch>` if remote `origin` does not exist) — automatically in `Autonomous`, or after brief confirmation in `Supervised` — before editing any code or test file.
 
-## Passo a Passo
+## Steps
 
-### 1. Carregamento Cirúrgico de Contexto (Economia de Tokens)
-- Leia apenas: `docs/project/codebase-map.md`, `.ai-works/<work>/plan.md` (que já contém `## Tasks`), linhas `1–55` de `.ai-works/<work>/session.md` e os `Target Files` da task atual.
-- Atualize `session.md` para `Current Phase: Implement`.
+### 1. Surgical Context Load (Token Efficiency)
+- Read only: `docs/project/codebase-map.md`, `.ai-works/<work>/plan.md` (which includes `## Tasks`), lines `1–55` of `.ai-works/<work>/session.md`, and the current task's `Target Files`.
+- Update `session.md` to `Current Phase: Implement`.
 
-### 2. Loop Autônomo Task a Task (`AI-TDD`)
-Para cada task pendente em `## Tasks` de `plan.md`:
+### 2. Task-by-Task Autonomous Loop (`AI-TDD`)
+For each pending task in `plan.md` `## Tasks`:
 1. **Design / Write Test First (`Red`):**
-   - Escreva ou atualize o teste que comprova o `Acceptance Criterion` da task (unit, integration ou contract).
-   - Se o código alvo não for testável, extraia primeiro a lógica pura para uma unidade testável dentro do escopo.
-   - Execute o **Scoped Test Command** e confirme a falha esperada (quando se trata de comportamento novo ou bugfix).
+   - Write or update the test verifying the task's `Acceptance Criterion` (unit, integration, or contract).
+   - If the target code is not testable, extract pure logic into a testable unit within scope first.
+   - Run the **Scoped Test Command** and confirm the expected failure (for new behavior or bugfixes).
 2. **Implement Minimal Code (`Green`):**
-   - Implemente o código mínimo, limpo e idiomaticamente consistente com o projeto, respeitando os `Target Files`.
-   - Mantenha código, variáveis e identificadores em **Inglês**.
+   - Write minimal, clean, idiomatic code strictly within `Target Files`.
+   - Keep code, variables, and identifiers in **English**.
 3. **Verify with Real Evidence (`Refactor & Check`):**
-   - Rode o **Scoped Test Command** usando flags nativas do runner para manter a saída concisa (evite despejar logs longos no contexto).
-   - Só marque `- [x]` na checklist de `plan.md` após evidência real de passagem.
+   - Run the **Scoped Test Command** with concise runner flags (avoid dumping verbose logs into context).
+   - Mark `- [x]` in `plan.md` only after real passing execution evidence.
 
-### 3. Disciplina de Escopo, `Execution Mode` e Comandos *Always-Allow Friendly*
-- **Respeite o `Execution Mode` gravado em `plan.md`:**
-  - **`Autonomous`:** não interrompa o usuário para passos já cobertos por `plan.md`/`spec.md`; **PARE** apenas por *blocker* técnico real, necessidade de alterar fora dos `Target Files` (`Scope Drift`) ou contradição nos requisitos.
-  - **`Supervised`:** confirme brevemente com o usuário antes de etapas sensíveis (criação de branch, comandos externos ou início de um novo bloco de tasks).
-- **Comandos *Always-Allow Friendly*:** sempre que precisar do terminal, execute **1 comando simples e direto por chamada** (ex.: `git status --short`, `git diff --stat`, `node --test`) sem encadear com `;`/`&&`, pipes (`|`), redirecionamentos, subshells (`$()`) ou variáveis inline, permitindo que a IDE reaproveite aprovações por prefixo.
+### 3. Scope Discipline, `Execution Mode` & *Always-Allow Friendly* Commands
+- **Respect `Execution Mode` in `plan.md`:**
+  - **`Autonomous`:** do not interrupt the user for steps already covered by `plan.md`/`spec.md`; **STOP** only for real technical blockers, edits needed outside `Target Files` (`Scope Drift`), or conflicting requirements.
+  - **`Supervised`:** confirm briefly with the user before sensitive steps (branch creation, external commands, or moving between task blocks).
+- ***Always-Allow Friendly* Commands:** whenever using the terminal, run **1 simple, direct command per call** (e.g., `git status --short`, `git diff --stat`, `node --test`) without chaining `;`/`&&`, pipes (`|`), redirections, subshells (`$()`), or inline variables so the IDE can reuse prefix approvals.
 
-### 4. Higiene de Sessão Durante a Execução (`Milestone Flush`)
-- Evite editar `session.md` a cada passo trivial. Aplique **Milestone Flush** (gravando em lote no `## Interaction Log` e atualizando `Resume Pointer <= 55 linhas`) apenas quando pausar por *blocker* / consulta de `Scope Drift` / nova instrução do usuário ou em um `checkpoint`.
-- Ao concluir todas as tasks de código, avance automaticamente para **`sdd-verify`**.
+### 4. Session Hygiene During Execution (`Milestone Flush`)
+- Avoid editing `session.md` on trivial steps. Run **Milestone Flush** (batch-appending to `## Interaction Log` and updating `Resume Pointer <= 55 lines`) only when pausing on a blocker / `Scope Drift` check / new user instruction, or at a `checkpoint`.
+- After completing all code tasks, advance automatically to **`sdd-verify`**.

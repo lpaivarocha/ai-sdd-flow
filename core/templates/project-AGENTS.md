@@ -1,6 +1,6 @@
 # Project Rules (`AGENTS.md`)
 
-> Este arquivo define o contexto específico deste repositório e complementa as regras globais do `ai-sdd-flow`.
+> This file defines repository-specific context and complements the global `ai-sdd-flow` rules.
 
 ## Project Identity
 - **Project Name:** `<project-name>`
@@ -15,9 +15,9 @@
 - **Lint / Format:** `<lint-command>`
 
 ## Project Conventions
-- Código, variáveis, commits e identificadores em **Inglês**; documentação e explicações em **Português (PT-BR)** (ajuste se o projeto for 100% em inglês).
-- Leia `docs/project/codebase-map.md` antes de explorar múltiplos diretórios.
-- Trabalhos em andamento ficam em `.ai-works/<YYYYMMDD-slug>/` (não versionado no Git).
+- Keep code, variables, commits, and identifiers in **English**; respond and write user-facing specs/plans in the user's prompt language (default: English).
+- Read `docs/project/codebase-map.md` before exploring multiple directories.
+- Active works live in `.ai-works/<YYYYMMDD-slug>/` (gitignored).
 
 ## Local Guardrails
-- `<adicione restrições específicas do projeto, ex.: nunca editar migrações já aplicadas>`
+- `<add repository-specific constraints, e.g., never edit applied database migrations>`
