@@ -27,7 +27,8 @@ Bring structure, predictability, and auditability to AI-assisted engineering so 
 
 | Pillar | How `ai-sdd-flow` delivers it |
 | :--- | :--- |
-| **Token Efficiency** | Ultra-lean `AGENTS.md` (< 120 lines), *Progressive Disclosure* in skills, compact `codebase-map.md` (< 150 lines), explicit `Target Files`, scoped tests during implementation, and **Model Tiering** (`fast` for exploration/scope checks, `reasoning` only where it pays off). |
+| **Engineering Standards & Quality First** | Engineering quality always outweighs token savings. A shared `core/references/engineering-standards.md` anchors critical discovery (*No Sycophancy*), pragmatic architecture (4 invariants, anti-God File), real tests (*Mental Mutation Check*), OWASP security (app + perimeter), and production readiness. |
+| **Token Efficiency** | Ultra-lean `AGENTS.md` (< 120 lines), *Progressive Disclosure* in skills/references, compact `codebase-map.md` (< 150 lines), explicit `Target Files`, scoped tests during implementation, and **Model Tiering** (`fast` for exploration/scope checks, `reasoning` only where it pays off). |
 | **Real Session Continuity** | Each work keeps a `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* header + append-only `Interaction Log` with verbatim user prompts/answers). On `resume`, the agent reads only **lines 1–55** to stay token-efficient. |
 | **Controlled Autonomy** | **Interactive Discovery** (`sdd-spec` + `sdd-plan`) → mandatory **Approval Gate** (where you pick the **`Base Branch`** and **`Execution Mode`**: `Autonomous` or `Supervised`) → `sdd-implement` audited independently by `scope-guard` and `reviewer`. |
 | **Testable Quality (`AI-TDD`)** | Every `Acceptance Criterion` defines a verification strategy upfront. The agent follows **Test → Implement → Verify** and never marks a task done without real execution evidence. |
@@ -77,17 +78,18 @@ flowchart LR
 # 1. Verify prerequisites and kit integrity
 node scripts/install.mjs doctor
 
-# 2. Install as a global Antigravity plugin (~/.gemini/config/plugins/ai-sdd-flow)
+# 2. (Optional) Configure a cross-family reviewer model and/or private archive repo BEFORE install
+node scripts/install.mjs config --reviewer-model "<model-name>" --platform antigravity
+node scripts/install.mjs config --archive-repo /path/to/ai-works-history
+
+# 3. Install as a global Antigravity plugin (~/.gemini/config/plugins/ai-sdd-flow)
 node scripts/install.mjs install antigravity --global
 
-# 3. (Optional) Install GitHub Copilot adapter into a target project
+# 4. (Optional) Install GitHub Copilot adapter into a target project
 node scripts/install.mjs install copilot --target /path/to/your-project
 
-# 4. (Optional) Install minimal customizable Claude Code adapter into a target project
+# 5. (Optional) Install minimal customizable Claude Code adapter into a target project
 node scripts/install.mjs install claude --target /path/to/your-project
-
-# 5. (Optional) Configure a private repository for archiving closed works
-node scripts/install.mjs config --archive-repo /path/to/ai-works-history
 
 # 6. Scan candidate commit files for leaked secrets/credentials
 node scripts/install.mjs scan-secrets --target /path/to/your-project
@@ -144,9 +146,9 @@ node scripts/install.mjs archive --work "/path/to/project/.ai-works/20261212-cre
 | Agent | `model_tier` | Role |
 | :--- | :--- | :--- |
 | **`explorer`** | `fast` | Maps *brownfield* repositories and returns a compact synthesis without polluting main context. |
-| **`scope-guard`** | `fast` | Audits real `git diff` against `spec.md` and `plan.md` directly from disk, catching `Scope Drift` and missing ACs. |
-| **`architect`** | `reasoning` | Compares 2–3 paths (including *"do not build / reuse existing"*), surfaces the `Riskiest Assumption`, defines `Target Files`, and proposes ADRs. |
-| **`reviewer`** | `reasoning` | Independent `Code Review` reading directly from disk (supports **Focused Lenses** in `SDD Full` and *Cross-Family* overrides via `agent_overrides` in `model-map.json`). |
+| **`scope-guard`** | `fast` | Audits real `git diff` against `spec.md` and `plan.md` directly from disk, catching `Scope Drift`, **Missing Planned Files / Architectural Collapse**, and missing ACs. |
+| **`architect`** | `reasoning` | Compares 2–3 paths (including *"do not build / reuse existing"*), surfaces the `Riskiest Assumption`, defines `Target Files`, security (app + perimeter), and ADRs. |
+| **`reviewer`** | `reasoning` | Adversarial `Code Review` reading directly from disk against `references/engineering-standards.md` (Mental Mutation Check, anti-God File, OWASP, **Focused Lenses** in `SDD Full`, and *Cross-Family* override via `--reviewer-model` / `agent_overrides`). |
 
 ---
 
@@ -161,6 +163,7 @@ ai-sdd-flow/
 │   ├── AGENTS.md           # Always-on core rules (<= 120 lines)
 │   ├── skills/             # 9 skills in open SKILL.md format
 │   ├── agents/             # 4 agents with abstract model_tier
+│   ├── references/         # Shared engineering standards (engineering-standards.md)
 │   └── templates/          # 8 SDD & session.md templates
 ├── adapters/               # Thin platform layers
 │   ├── antigravity/        # plugin.json + model-map.json

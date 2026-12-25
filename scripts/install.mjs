@@ -8,7 +8,7 @@
  *   node scripts/install.mjs install antigravity [--global | --target <project-dir>]
  *   node scripts/install.mjs install copilot --target <project-dir>
  *   node scripts/install.mjs install claude --target <project-dir>
- *   node scripts/install.mjs config --archive-repo <path>
+ *   node scripts/install.mjs config [--archive-repo <path>] [--reviewer-model <model> | --clear-reviewer-model] [--platform <antigravity|copilot|claude-code>]
  *   node scripts/install.mjs archive --work <work-dir> [--archive-repo <path>] [--project <name>]
  *   node scripts/install.mjs scan-secrets [--target <project-dir>]
  */
@@ -24,8 +24,28 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 const CORE_DIR = path.join(ROOT, "core");
 const ADAPTERS_DIR = path.join(ROOT, "adapters");
-const DIST_DIR = path.join(ROOT, "dist");
-const USER_CONFIG_PATH = path.join(os.homedir(), ".ai-sdd-flow.json");
+const customDistDir = process.env.AI_SDD_FLOW_DIST_DIR?.trim();
+const DIST_DIR = customDistDir ? path.resolve(customDistDir) : path.join(ROOT, "dist");
+const customUserCfg = process.env.AI_SDD_FLOW_CONFIG?.trim();
+const USER_CONFIG_PATH = customUserCfg
+  ? path.resolve(customUserCfg)
+  : path.join(os.homedir(), ".ai-sdd-flow.json");
+const VALID_PLATFORMS = new Set(["antigravity", "copilot", "claude-code"]);
+
+function normalizePlatform(raw) {
+  if (raw === undefined) return "antigravity";
+  if (typeof raw !== "string") return null;
+  const val = raw.trim().toLowerCase();
+  if (val === "claude") return "claude-code";
+  return VALID_PLATFORMS.has(val) ? val : null;
+}
+
+function sanitizeModelName(raw) {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed || /[\r\n\x00-\x1f\x7f]/.test(trimmed)) return null;
+  return trimmed;
+}
 
 function parseArgs(argv) {
   const positional = [];
@@ -69,17 +89,30 @@ function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
-function readUserConfig() {
+function readUserConfig({ strict = false } = {}) {
   if (!fs.existsSync(USER_CONFIG_PATH)) return {};
   try {
-    return readJson(USER_CONFIG_PATH);
-  } catch {
+    const parsed = readJson(USER_CONFIG_PATH);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Expected a JSON object");
+    }
+    return parsed;
+  } catch (err) {
+    if (strict) {
+      throw new Error(`Invalid user config at ${USER_CONFIG_PATH}: ${err.message}`);
+    }
+    console.error(`[WARN] Ignoring invalid user config at ${USER_CONFIG_PATH}: ${err.message}`);
     return {};
   }
 }
 
-function writeUserConfig(data) {
-  const merged = { ...readUserConfig(), ...data };
+function writeUserConfig(data, removeKeys = []) {
+  const existing = readUserConfig({ strict: true });
+  const merged = { ...existing, ...data };
+  for (const key of removeKeys) {
+    delete merged[key];
+  }
+  ensureDir(path.dirname(USER_CONFIG_PATH));
   fs.writeFileSync(USER_CONFIG_PATH, JSON.stringify(merged, null, 2) + "\n", "utf8");
   return merged;
 }
@@ -105,10 +138,17 @@ function parseFrontmatter(markdown) {
   return { raw, meta, body };
 }
 
-function renderAgentForPlatform(agentMarkdown, platform, modelMap) {
+function resolveReviewerOverride(userCfg, platform) {
+  const perPlatform = sanitizeModelName(userCfg?.reviewerModels?.[platform]);
+  if (perPlatform) return perPlatform;
+  return sanitizeModelName(userCfg?.reviewerModel);
+}
+
+function renderAgentForPlatform(agentMarkdown, platform, modelMap, userCfg = {}) {
   const { meta, body } = parseFrontmatter(agentMarkdown);
   const tier = meta.model_tier || "balanced";
-  const mappedModel = modelMap.agent_overrides?.[meta.name] || modelMap[tier] || modelMap.balanced || "";
+  const userOverride = meta.name === "reviewer" ? resolveReviewerOverride(userCfg, platform) : null;
+  const mappedModel = userOverride || modelMap.agent_overrides?.[meta.name] || modelMap[tier] || modelMap.balanced || "";
   const description = (meta.description || "").replace(/"/g, '\\"');
 
   if (platform === "antigravity") {
@@ -158,6 +198,7 @@ function buildAntigravity() {
 
   const adapterDir = path.join(ADAPTERS_DIR, "antigravity");
   const modelMap = readJson(path.join(adapterDir, "model-map.json"));
+  const userCfg = readUserConfig();
 
   fs.copyFileSync(path.join(adapterDir, "plugin.json"), path.join(out, "plugin.json"));
   if (fs.existsSync(path.join(ROOT, "README.md"))) {
@@ -168,6 +209,9 @@ function buildAntigravity() {
   fs.copyFileSync(path.join(CORE_DIR, "AGENTS.md"), path.join(out, "rules", "AGENTS.md"));
 
   copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(out, "skills"));
+  if (fs.existsSync(path.join(CORE_DIR, "references"))) {
+    copyDirRecursive(path.join(CORE_DIR, "references"), path.join(out, "references"));
+  }
   copyDirRecursive(
     path.join(CORE_DIR, "templates"),
     path.join(out, "skills", "sdd-init", "references", "templates")
@@ -179,7 +223,7 @@ function buildAntigravity() {
   for (const file of fs.readdirSync(path.join(CORE_DIR, "agents"))) {
     if (!file.endsWith(".md")) continue;
     const raw = fs.readFileSync(path.join(CORE_DIR, "agents", file), "utf8");
-    const compiled = renderAgentForPlatform(raw, "antigravity", modelMap);
+    const compiled = renderAgentForPlatform(raw, "antigravity", modelMap, userCfg);
     fs.writeFileSync(path.join(agentsOut, file), compiled, "utf8");
   }
 
@@ -194,12 +238,16 @@ function buildCopilot() {
 
   const adapterDir = path.join(ADAPTERS_DIR, "copilot");
   const modelMap = readJson(path.join(adapterDir, "model-map.json"));
+  const userCfg = readUserConfig();
   const header = fs.readFileSync(path.join(adapterDir, "header.md"), "utf8");
   const coreRules = fs.readFileSync(path.join(CORE_DIR, "AGENTS.md"), "utf8");
 
   fs.writeFileSync(path.join(ghDir, "copilot-instructions.md"), header + coreRules, "utf8");
 
   copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(ghDir, "skills"));
+  if (fs.existsSync(path.join(CORE_DIR, "references"))) {
+    copyDirRecursive(path.join(CORE_DIR, "references"), path.join(ghDir, "references"));
+  }
   copyDirRecursive(
     path.join(CORE_DIR, "templates"),
     path.join(ghDir, "skills", "sdd-init", "references", "templates")
@@ -210,7 +258,7 @@ function buildCopilot() {
   for (const file of fs.readdirSync(path.join(CORE_DIR, "agents"))) {
     if (!file.endsWith(".md")) continue;
     const raw = fs.readFileSync(path.join(CORE_DIR, "agents", file), "utf8");
-    const compiled = renderAgentForPlatform(raw, "copilot", modelMap);
+    const compiled = renderAgentForPlatform(raw, "copilot", modelMap, userCfg);
     const targetName = file.replace(/\.md$/, ".agent.md");
     fs.writeFileSync(path.join(agentsOut, targetName), compiled, "utf8");
   }
@@ -226,6 +274,7 @@ function buildClaudeCode() {
 
   const adapterDir = path.join(ADAPTERS_DIR, "claude-code");
   const modelMap = readJson(path.join(adapterDir, "model-map.json"));
+  const userCfg = readUserConfig();
 
   fs.copyFileSync(
     path.join(adapterDir, "plugin.json"),
@@ -238,6 +287,9 @@ function buildClaudeCode() {
   fs.copyFileSync(path.join(CORE_DIR, "AGENTS.md"), path.join(out, ".claude", "AGENTS.md"));
 
   copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(out, ".claude", "skills"));
+  if (fs.existsSync(path.join(CORE_DIR, "references"))) {
+    copyDirRecursive(path.join(CORE_DIR, "references"), path.join(out, ".claude", "references"));
+  }
   copyDirRecursive(
     path.join(CORE_DIR, "templates"),
     path.join(out, ".claude", "skills", "sdd-init", "references", "templates")
@@ -248,7 +300,7 @@ function buildClaudeCode() {
   for (const file of fs.readdirSync(path.join(CORE_DIR, "agents"))) {
     if (!file.endsWith(".md")) continue;
     const raw = fs.readFileSync(path.join(CORE_DIR, "agents", file), "utf8");
-    const compiled = renderAgentForPlatform(raw, "claude-code", modelMap);
+    const compiled = renderAgentForPlatform(raw, "claude-code", modelMap, userCfg);
     fs.writeFileSync(path.join(agentsOut, file), compiled, "utf8");
   }
 
@@ -341,6 +393,16 @@ function runDoctor() {
   }
   console.log(`[OK] Agents validated: ${validAgents}/${agentFiles.length}`);
 
+  const engStdPath = path.join(CORE_DIR, "references", "engineering-standards.md");
+  if (fs.existsSync(engStdPath)) {
+    const stdLines = fs.readFileSync(engStdPath, "utf8").split(/\r?\n/).length;
+    const status = stdLines <= 100 ? "OK" : "WARN";
+    console.log(`[${status}] core/references/engineering-standards.md (${stdLines} lines; budget <= 100 lines)`);
+  } else {
+    console.log("[ERROR] core/references/engineering-standards.md missing");
+    issues++;
+  }
+
   const agyGlobalPluginDir = path.join(os.homedir(), ".gemini", "config", "plugins", "ai-sdd-flow");
   console.log(
     `[INFO] Antigravity global plugin path: ${agyGlobalPluginDir} (${
@@ -349,8 +411,12 @@ function runDoctor() {
   );
 
   const userCfg = readUserConfig();
+  const revSummary =
+    userCfg.reviewerModels && Object.keys(userCfg.reviewerModels).length > 0
+      ? JSON.stringify(userCfg.reviewerModels)
+      : userCfg.reviewerModel || "(default)";
   console.log(
-    `[INFO] User config (${USER_CONFIG_PATH}): archiveRepo=${userCfg.archiveRepo || "(not set)"}`
+    `[INFO] User config (${USER_CONFIG_PATH}): archiveRepo=${userCfg.archiveRepo || "(not set)"}, reviewerModels=${revSummary}`
   );
 
   console.log(`\nDoctor finished with ${issues} error(s).`);
@@ -428,13 +494,81 @@ function runInstall(platform, flags) {
 }
 
 function runConfig(flags) {
-  const updates = { kitRoot: ROOT };
-  if (flags["archive-repo"]) {
-    updates.archiveRepo = path.resolve(String(flags["archive-repo"]));
+  if (flags["reviewer-model"] !== undefined && flags["clear-reviewer-model"]) {
+    console.error("[ERROR] --reviewer-model and --clear-reviewer-model are mutually exclusive.");
+    process.exit(1);
   }
-  const saved = writeUserConfig(updates);
+
+  const platform = normalizePlatform(flags.platform);
+  if (!platform) {
+    console.error(
+      `[ERROR] Invalid --platform "${flags.platform}". Supported: antigravity, copilot, claude-code`
+    );
+    process.exit(1);
+  }
+
+  let existing;
+  try {
+    existing = readUserConfig({ strict: true });
+  } catch (err) {
+    console.error(`[ERROR] ${err.message}`);
+    process.exit(1);
+  }
+
+  const updates = { kitRoot: ROOT };
+  const removeKeys = [];
+  let reviewerChanged = false;
+
+  if (flags["archive-repo"] !== undefined) {
+    if (typeof flags["archive-repo"] !== "string" || !flags["archive-repo"].trim()) {
+      console.error("[ERROR] --archive-repo requires a valid directory path.");
+      process.exit(1);
+    }
+    updates.archiveRepo = path.resolve(flags["archive-repo"].trim());
+  }
+
+  if (flags["reviewer-model"] !== undefined) {
+    const cleanModel = sanitizeModelName(flags["reviewer-model"]);
+    if (!cleanModel) {
+      console.error(
+        "[ERROR] --reviewer-model requires a non-empty single-line model name without control characters."
+      );
+      process.exit(1);
+    }
+    const nextMap = {
+      ...(existing.reviewerModels && typeof existing.reviewerModels === "object" && !Array.isArray(existing.reviewerModels)
+        ? existing.reviewerModels
+        : {}),
+      [platform]: cleanModel,
+    };
+    updates.reviewerModels = nextMap;
+    reviewerChanged = true;
+  }
+
+  if (flags["clear-reviewer-model"]) {
+    const nextMap = {
+      ...(existing.reviewerModels && typeof existing.reviewerModels === "object" && !Array.isArray(existing.reviewerModels)
+        ? existing.reviewerModels
+        : {}),
+    };
+    delete nextMap[platform];
+    if (Object.keys(nextMap).length > 0) {
+      updates.reviewerModels = nextMap;
+    } else {
+      removeKeys.push("reviewerModels");
+    }
+    removeKeys.push("reviewerModel");
+    reviewerChanged = true;
+  }
+
+  const saved = writeUserConfig(updates, removeKeys);
   console.log(`[OK] Saved user config to ${USER_CONFIG_PATH}:`);
   console.log(JSON.stringify(saved, null, 2));
+  if (reviewerChanged) {
+    console.log(
+      `[INFO] Re-run 'node scripts/install.mjs build' or 'node scripts/install.mjs install ${platform} ...' to apply the updated reviewer model.`
+    );
+  }
 }
 
 function runArchive(flags) {
@@ -826,7 +960,7 @@ Usage:
   node scripts/install.mjs install antigravity [--global | --target <project-dir>]
   node scripts/install.mjs install copilot --target <project-dir>
   node scripts/install.mjs install claude --target <project-dir>
-  node scripts/install.mjs config --archive-repo <path>
+  node scripts/install.mjs config [--archive-repo <path>] [--reviewer-model <model> | --clear-reviewer-model] [--platform <antigravity|copilot|claude-code>]
   node scripts/install.mjs archive --work <work-dir> [--archive-repo <path>] [--project <name>]
   node scripts/install.mjs scan-secrets [--target <project-dir>]
 `);

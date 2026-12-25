@@ -11,23 +11,24 @@ Predictable, testable, token-efficient **AI-SDD (Spec-Driven Development)** work
 - **SDD Full (`> 5` files or structural change):** `sdd-init` (if missing) → `sdd-spec` → `sdd-plan` (`Tasks` in `plan.md`) → **Approval Gate** → `sdd-implement` → `sdd-verify` (`scope-guard` + `reviewer`) → `sdd-ship`.
 
 ## 3. Intake Gate & Bootstrap
-For spontaneous `SDD Light`/`SDD Full` prompts (without an explicit work request):
+For spontaneous `SDD Light`/`SDD Full` prompts:
 - **Never create `.ai-works/` silently.**
-- If neither `docs/project/codebase-map.md` nor `.ai-works/` exists: propose `sdd-init` (or `Fast-Track`).
-- If `.ai-works/` exists: check `Active`/`Paused` works in `.ai-works/*/session.md` and propose in 2–3 lines: (1) open `<YYYYMMDD-slug>`, (2) resume an open work (`sdd-session`), or (3) `Fast-Track`.
+- If `docs/project/codebase-map.md` and `.ai-works/` are missing: propose `sdd-init` (or `Fast-Track`).
+- If `.ai-works/` exists: check `Active`/`Paused` works in `.ai-works/*/session.md` and propose in 2–3 lines: (1) open `<YYYYMMDD-slug>`, (2) resume (`sdd-session`), or (3) `Fast-Track`.
 
 ## 4. Modes & Approval Gate
-- **Discovery (`sdd-spec`, `sdd-plan`):** interactive; **forbidden to edit production code**; stop at **Approval Gate** and require explicit user approval before implementing.
-- **Autonomous (`sdd-implement`):** only after approval; execute `plan.md` within `Target Files`; stop only on real blockers, unforeseen decisions, or `Scope Drift`.
+- **Discovery (`sdd-spec`, `sdd-plan`):** interactive; **forbidden to edit production code**; stop at **Approval Gate** until approved.
+- **Autonomous (`sdd-implement`):** post-approval only; execute `plan.md` within `Target Files`; stop on real blockers or `Scope Drift`.
 
 ## 5. AI-TDD & Real Evidence
 - Every `Acceptance Criterion` requires verification (`unit`, `integration`, `contract`, or `build`).
 - Follow **Test → Implement → Verify**; never mark a task complete without real execution evidence.
 
-## 6. Token Efficiency & Model Tiering
-- Read `docs/project/codebase-map.md` first; on resume, read only **lines 1–55** of `session.md` + `plan.md`.
-- Run **Scoped Tests** during implementation; run the full suite only in `sdd-verify`.
-- Use `fast` (`explorer`, `scope-guard`) for exploration/scope checks and `reasoning` (`architect`, `reviewer`) only where it adds value.
+## 6. Quality First, Token Efficiency & Model Tiering
+- **Quality outweighs token savings:** never sacrifice specs, architecture, modular decomposition, real tests, or security to save tokens.
+- Read `docs/project/codebase-map.md` first; on resume, read **lines 1–55** of `session.md` + `plan.md`.
+- Run **Scoped Tests** during implementation; full suite in `sdd-verify`.
+- Use `fast` (`explorer`, `scope-guard`) for lookups/scope and `reasoning` (`architect`, `reviewer`) where it adds value.
 
 ## 7. Repository Hygiene & Security
 - Never commit `.ai-works/` (`.gitignore`); keep `docs/project/codebase-map.md` `<= 150` lines.

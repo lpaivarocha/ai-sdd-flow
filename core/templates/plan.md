@@ -14,7 +14,11 @@
 - **AC-01:** `<verifiable criterion>` (`unit` / `integration` / `build`)
 
 ## Technical Approach
-Concise overview of architecture and implementation strategy.
+Concise overview of architecture, module decomposition, and implementation strategy (following the kit's `references/engineering-standards.md` — e.g., `core/references/`, `.github/references/`, `.claude/references/`, or Antigravity plugin `references/`).
+
+## Security & Production Readiness *(When applicable)*
+- **In-App Controls:** `<AuthN/AuthZ, input validation, parameterized queries, error/PII hygiene>`
+- **Perimeter / Ops Recommendations:** `<rate limiting, CORS, security headers, timeouts, pagination, structured logs>`
 
 ## Target Files (Scope Contract)
 > Only these files should be created or modified during execution (unless explicitly justified).

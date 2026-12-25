@@ -15,6 +15,7 @@ ai-sdd-flow/
 │   ├── AGENTS.md             # Always-on rules (budget <= 120 lines)
 │   ├── skills/               # 9 skills (sdd-setup, init, spec, plan, implement, session, verify, ship, meta-author)
 │   ├── agents/               # 4 subagents (explorer, scope-guard, architect, reviewer)
+│   ├── references/           # Shared engineering standards (engineering-standards.md)
 │   └── templates/            # 8 SDD templates (spec, plan with Tasks, session, adr, overview, architecture, codebase-map, project-AGENTS)
 ├── adapters/                 # Thin platform adapters
 │   ├── antigravity/          # plugin.json + model-map.json

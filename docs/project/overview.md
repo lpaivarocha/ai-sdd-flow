@@ -13,7 +13,8 @@
 ## Core Capabilities (In Scope)
 - Automatic 3-track triage (`Fast-Track`, `SDD Light`, `SDD Full`) with `Intake Gate` for spontaneous prompts.
 - End-to-end SDD lifecycle (`sdd-init`, `sdd-spec`, `sdd-plan`, `sdd-implement`, `sdd-session`, `sdd-verify`, `sdd-ship`, `sdd-setup`, `sdd-meta-author`).
-- Specialized subagents with abstract `model_tier` (`explorer`, `scope-guard`, `architect`, `reviewer`), supporting Focused Lenses and optional *Cross-Family Review* (`agent_overrides`).
+- Shared engineering foundation (`core/references/engineering-standards.md`): critical discovery (*No Sycophancy*), pragmatic architecture (anti-God File), real tests (*Mental Mutation Check*), OWASP security (app + perimeter), and production readiness.
+- Specialized subagents with abstract `model_tier` (`explorer`, `scope-guard`, `architect`, `reviewer`), supporting Focused Lenses and optional *Cross-Family Review* (`--reviewer-model` / `agent_overrides`).
 - Cross-session and cross-IDE continuity via `.ai-works/<YYYYMMDD-slug>/session.md` (compact save-game header + append-only `Interaction Log`) with metrics and optional archiving.
 - Optional self-contained static HTML UI mockups in `.ai-works/<work>/scratch/` during Discovery.
 - Mandatory pre-commit secret scan (`scan-secrets`) and living docs/`README.md` review gate before shipping.

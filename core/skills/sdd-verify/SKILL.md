@@ -21,7 +21,7 @@ Run the **Final Verification Commands** defined in `plan.md` (full test suite, l
 
 ### 3. Independent Audit (Calibrated by Track)
 - **Anti-Telephone Rule:** never replace `spec.md`, `plan.md`, or `git diff` with summaries when delegating — pass file paths for direct reading from disk; if a summary conflicts with disk, **disk wins**.
-- **Cross-Family Review (Recommended):** whenever supported by the IDE, configure `agent_overrides.reviewer` in the adapter's `model-map.json` to run `reviewer` on a different model family than the implementer.
+- **Cross-Family Review (Recommended):** whenever supported by the IDE, configure a different model family for `reviewer` via `node scripts/install.mjs config --reviewer-model "<model>" --platform <antigravity|copilot|claude-code>` (takes precedence over `agent_overrides.reviewer` in `model-map.json`; re-run `build`/`install` afterward).
 - **If `SDD Light` (`<= 5` files, no structural change):**
   - **Skip a separate `scope-guard`** to save tokens.
   - Delegate in **1 single call** to **`reviewer`** (`model_tier: reasoning`) pointing to `plan.md` (on disk) + real Git diff to audit **scope (`Target Files`), AC compliance, test quality (AI-TDD), bugs, edge cases, and security**.

@@ -10,7 +10,7 @@ description: >-
 Establish complete clarity on **WHAT** and **WHY** to build before designing architecture or writing code, preventing rework and wasted tokens.
 
 ## Hard Rules
-- **Interactive Mode Required:** never assume critical requirements or jump straight to code.
+- **Interactive Mode & Critical Partner (No Sycophancy):** never assume critical requirements or rubber-stamp weak ideas. Challenge scope creep, flawed premises, and unnecessary complexity honestly before agreeing (see `../../references/engineering-standards.md`).
 - **Forbidden to edit production code** during `sdd-spec`.
 
 ## Steps

@@ -57,7 +57,7 @@ node scripts/install.mjs install antigravity --global
 
 ### 5. Final Verification Checklist
 - [ ] `doctor` passed with 0 errors.
-- [ ] `plugin.json`, `rules/AGENTS.md`, `skills/` (9 skills), and `agents/` (4 agents) exist at the target path.
+- [ ] `plugin.json`, `rules/AGENTS.md`, `references/engineering-standards.md`, `skills/` (9 skills), and `agents/` (4 agents) exist at the target path.
 - [ ] `archiveRepo` preference saved (if configured).
 - [ ] Inform the user that Antigravity loads the plugin automatically on the next turn (and how to apply Copilot/Claude adapters).
 - [ ] **Optional Low-Friction Tip (`Command Allowlist`):** suggest allowing only safe read/validation command prefixes in the IDE *Allowlist* (`git status`, `git diff`, `git log`, `git branch --show-current`, `node --test`, `node scripts/install.mjs doctor`, `node scripts/install.mjs scan-secrets`) and blocking destructive commands in the *Denylist* (`git push --force`, `git push -f`, `git reset --hard`) to reduce permission prompts in `Autonomous` mode.
