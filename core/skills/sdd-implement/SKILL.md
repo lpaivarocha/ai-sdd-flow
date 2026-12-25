@@ -29,9 +29,9 @@ For each pending task in `plan.md` `## Tasks`:
    - Write or update the test verifying the task's `Acceptance Criterion` (unit, integration, or contract).
    - If the target code is not testable, extract pure logic into a testable unit within scope first.
    - Run the **Scoped Test Command** and confirm the expected failure (for new behavior or bugfixes).
-2. **Implement Minimal Code (`Green`):**
-   - Write minimal, clean, idiomatic code strictly within `Target Files`.
-   - Keep code, variables, and identifiers in **English**.
+2. **Implement Clean Modular Code (`Green`):**
+   - Follow `../../references/engineering-standards.md` and the planned file decomposition — create every `CREATE` entry in `Target Files`; **never collapse separate planned modules/features into a single God File** (e.g., `App.tsx`).
+   - Keep code, variables, and identifiers idiomatic and in **English**.
 3. **Verify with Real Evidence (`Refactor & Check`):**
    - Run the **Scoped Test Command** with concise runner flags (avoid dumping verbose logs into context).
    - Mark `- [x]` in `plan.md` only after real passing execution evidence.

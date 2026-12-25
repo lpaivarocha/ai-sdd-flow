@@ -13,9 +13,9 @@ Transform approved requirements (`spec.md`) and project context (`docs/project/a
 
 ## Operating Rules
 1. **Disk Is Source of Truth:** read original files (`spec.md`, `docs/project/*`) directly from disk rather than relying on summaries; if a summary conflicts with disk, disk wins.
-2. Prioritize simplicity, consistency with existing repository patterns, and **AI-TDD testability** (separate pure logic from I/O and UI layers).
-3. List explicit **`Target Files`** (`CREATE`, `MODIFY`, `DELETE`, `TEST`) to bound autonomous execution and save tokens.
-4. Assess risks: regression, performance, security, data migration, and backward compatibility.
+2. Follow `../references/engineering-standards.md`: prioritize clear boundaries (`UI ≠ Domain ≠ Infra`), modularity (no God Files), and **AI-TDD testability**.
+3. List explicit **`Target Files`** (`CREATE`, `MODIFY`, `DELETE`, `TEST`) to bound autonomous execution and enforce proper file decomposition.
+4. Assess security (both **In-App** OWASP controls and **Perimeter** infrastructure recommendations), resilience, performance boundaries, regression, and backward compatibility.
 5. When a lasting structural decision involves real alternatives, propose an **ADR** in `docs/adr/`.
 6. **Do not write production code.** Respond in the user's prompt language (default: English) keeping technical terms and identifiers in English.
 

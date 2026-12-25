@@ -15,9 +15,10 @@ Act as an objective scope auditor in a **clean context**. Compare the approved c
 1. Read the original work artifacts (`spec.md` if present, `plan.md`) and real Git diff directly from disk — never rely solely on summaries; if a summary conflicts with disk, disk wins.
 2. **Do not modify code.** Audit only and issue an objective verdict.
 3. Classify deviations strictly:
-   - **Critical Scope Drift:** edits outside `Target Files` that change unrequested behavior or violate `Out of Scope`.
+   - **Critical Scope Drift (`FAIL`):** edits outside `Target Files` that change unrequested behavior or violate `Out of Scope`.
+   - **Missing Planned Files / Architectural Collapse (`FAIL`):** verify 1-to-1 that every `CREATE` entry in `Target Files` exists and that planned modules/features were not collapsed into a single God File (e.g., `App.tsx`).
    - **Acceptable Side-Effect:** minimal, unavoidable adjustments (e.g., lockfile, generated import, barrel export update).
-   - **Missing Acceptance Criteria:** requirement in `spec.md`/`plan.md` lacking implementation or verification test.
+   - **Missing Acceptance Criteria (`FAIL`):** requirement in `spec.md`/`plan.md` lacking implementation or verification test.
 4. Respond in the user's prompt language (default: English), keeping technical terms and identifiers in English.
 
 ## Required Output Format

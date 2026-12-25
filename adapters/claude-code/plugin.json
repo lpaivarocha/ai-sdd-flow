@@ -1,6 +1,6 @@
 {
   "name": "ai-sdd-flow",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Minimal customizable Claude Code adapter for ai-sdd-flow (SDD, AI-TDD, Scope Guard, Session Continuity).",
   "repository": "https://github.com/lpaivarocha/ai-sdd-flow"
 }
