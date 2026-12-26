@@ -25,8 +25,8 @@ What pain point or need does this work solve, and why now?
 ## Acceptance Criteria (Testable / AI-TDD)
 | ID | Acceptance Criterion | Verification Type | How to Verify |
 | :--- | :--- | :--- | :--- |
-| AC-01 | `<verifiable behavior>` | `unit` / `integration` / `contract` / `build` | `<specific test or command>` |
-| AC-02 | `<verifiable behavior>` | `unit` / `integration` / `contract` / `build` | `<specific test or command>` |
+| AC-01 | `Given <context>, When <action>, Then <observable outcome>` | `unit` / `integration` / `contract` / `build` | `<specific test or command>` |
+| AC-02 | `Given <edge/error context>, When <action>, Then <observable outcome>` | `unit` / `integration` / `contract` / `build` | `<specific test or command>` |
 
 ## Open Questions Resolved
 - Question 1 → User-confirmed answer.
