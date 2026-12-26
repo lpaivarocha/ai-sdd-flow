@@ -41,7 +41,7 @@ function parseSkillDescription(markdown) {
 }
 
 describe("ai-sdd-flow — Token Efficiency, SDD Light, Unified Plan & Model Tracking", () => {
-  it("AC-01: core/AGENTS.md <= 3200 chars with 3 tracks and all gates; all 9 skill descriptions <= 140 chars", () => {
+  it("AC-01: core/AGENTS.md <= 3200 chars with 3 tracks and all gates; all 10 skill descriptions <= 140 chars", () => {
     const { content, lines } = readLines("core/AGENTS.md");
     assert.ok(lines.length <= 120, `core/AGENTS.md has ${lines.length} lines (budget <= 120)`);
     assert.ok(
@@ -62,7 +62,7 @@ describe("ai-sdd-flow — Token Efficiency, SDD Light, Unified Plan & Model Trac
     const skillNames = fs.readdirSync(skillsDir).filter((d) =>
       fs.statSync(path.join(skillsDir, d)).isDirectory()
     );
-    assert.equal(skillNames.length, 9, "Expected 9 core skills");
+    assert.equal(skillNames.length, 10, "Expected 10 core skills");
 
     for (const name of skillNames) {
       const md = readText(`core/skills/${name}/SKILL.md`);

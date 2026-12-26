@@ -140,6 +140,7 @@ node scripts/install.mjs archive --work "/path/to/project/.ai-works/20261212-cre
 | **`sdd-session`** | *Save-game* (`checkpoint`), token-efficient `resume` (lines `1–55`), *Milestone Flush* on `Interaction Log`, and `close` with metrics, models used, and archive. |
 | **`sdd-verify`** | Track-calibrated independent verification (**Anti-Telephone Rule** — disk is source of truth): `SDD Light` uses a single `reviewer`; `SDD Full` combines `scope-guard` (`fast`) + full tests + `reviewer` (`reasoning`, supporting **Focused Lenses** and **Cross-Family Review** via `agent_overrides`). |
 | **`sdd-ship`** | `Base Branch`/`main` protection (`feature/*`/`hotfix/*`), mandatory `scan-secrets` gate, mandatory `README.md` & `docs/` review, sync + automatic PR (`gh pr create` in `Autonomous`), and `close`. |
+| **`sdd-audit`** | Read-only project health & SDD compliance audit across specs, architecture, clean code, real tests (*Mental Mutation Check*), OWASP security (app + perimeter), and production readiness using focused lenses. |
 | **`sdd-meta-author`** | Governance for creating and evolving skills, agents, and rules while keeping portability and low token cost. |
 
 ### Agents (`core/agents/`) & `Model Tiering`
@@ -161,7 +162,7 @@ ai-sdd-flow/
 ├── LICENSE                 # MIT License
 ├── core/                   # Single source of truth (model- and IDE-agnostic)
 │   ├── AGENTS.md           # Always-on core rules (<= 120 lines)
-│   ├── skills/             # 9 skills in open SKILL.md format
+│   ├── skills/             # 10 skills in open SKILL.md format
 │   ├── agents/             # 4 agents with abstract model_tier
 │   ├── references/         # Shared engineering standards (engineering-standards.md)
 │   └── templates/          # 8 SDD & session.md templates

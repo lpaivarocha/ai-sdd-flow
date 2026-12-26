@@ -2,12 +2,13 @@
   "name": "ai-sdd-flow",
   "displayName": "AI SDD Flow",
   "description": "Spec-Driven Development (SDD) workflow with interactive discovery, Approval Gate, AI-TDD, Scope Guard, Model Tiering, and cross-session continuity.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": "lpaivarocha",
   "repository": "https://github.com/lpaivarocha/ai-sdd-flow",
   "suggestedPrompts": [
     "Initialize this project with the ai-sdd-flow SDD structure",
     "Start interactive discovery (sdd-spec) for a new feature",
+    "Run a read-only project health and SDD compliance audit (sdd-audit)",
     "Resume the latest work in .ai-works/ using sdd-session"
   ]
 }

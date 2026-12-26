@@ -13,7 +13,7 @@ ai-sdd-flow/
 ├── LICENSE                   # MIT License
 ├── core/                     # Single source of truth (model- and IDE-agnostic)
 │   ├── AGENTS.md             # Always-on rules (budget <= 120 lines)
-│   ├── skills/               # 9 skills (sdd-setup, init, spec, plan, implement, session, verify, ship, meta-author)
+│   ├── skills/               # 10 skills (sdd-setup, init, spec, plan, implement, session, verify, ship, audit, meta-author)
 │   ├── agents/               # 4 subagents (explorer, scope-guard, architect, reviewer)
 │   ├── references/           # Shared engineering standards (engineering-standards.md)
 │   └── templates/            # 8 SDD templates (spec, plan with Tasks, session, adr, overview, architecture, codebase-map, project-AGENTS)
@@ -37,7 +37,7 @@ ai-sdd-flow/
 | Module / Path | Responsibility | Key Files |
 | :--- | :--- | :--- |
 | `core/AGENTS.md` | 3-track triage (`Fast-Track`, `SDD Light`, `SDD Full`), `Intake Gate`, `Approval Gate`, `AI-TDD`, `Branch & PR`, and `Secret Scan` | `core/AGENTS.md` |
-| `core/skills/*` | On-demand playbooks (*Progressive Disclosure*) for each lifecycle phase | `sdd-setup`, `sdd-init`, `sdd-spec`, `sdd-plan`, `sdd-implement`, `sdd-session`, `sdd-verify`, `sdd-ship`, `sdd-meta-author` |
+| `core/skills/*` | On-demand playbooks (*Progressive Disclosure*) for each lifecycle phase | `sdd-setup`, `sdd-init`, `sdd-spec`, `sdd-plan`, `sdd-implement`, `sdd-session`, `sdd-verify`, `sdd-ship`, `sdd-audit`, `sdd-meta-author` |
 | `core/agents/*` | Specialized subagents with `model_tier` (`fast` / `reasoning`) | `explorer.md`, `scope-guard.md`, `architect.md`, `reviewer.md` |
 | `core/templates/*` | Markdown contracts created in target projects and `.ai-works/` | `session.md`, `spec.md`, `plan.md` (with `Tasks`), `adr.md` |
 | `adapters/*` | Platform metadata and `model_tier` / `agent_overrides` mappings | `antigravity/`, `copilot/`, `claude-code/` |

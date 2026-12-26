@@ -31,6 +31,7 @@ const USER_CONFIG_PATH = customUserCfg
   ? path.resolve(customUserCfg)
   : path.join(os.homedir(), ".ai-sdd-flow.json");
 const VALID_PLATFORMS = new Set(["antigravity", "copilot", "claude-code"]);
+const ANTIGRAVITY_FRONTMATTER_MODELS = new Set(["inherit", "flash_lite", "flash", "pro"]);
 
 function normalizePlatform(raw) {
   if (raw === undefined) return "antigravity";
@@ -43,7 +44,7 @@ function normalizePlatform(raw) {
 function sanitizeModelName(raw) {
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
-  if (!trimmed || /[\r\n\x00-\x1f\x7f]/.test(trimmed)) return null;
+  if (!trimmed || /[\r\n\x00-\x1f\x7f"`]/.test(trimmed)) return null;
   return trimmed;
 }
 
@@ -148,20 +149,33 @@ function renderAgentForPlatform(agentMarkdown, platform, modelMap, userCfg = {})
   const { meta, body } = parseFrontmatter(agentMarkdown);
   const tier = meta.model_tier || "balanced";
   const userOverride = meta.name === "reviewer" ? resolveReviewerOverride(userCfg, platform) : null;
-  const mappedModel = userOverride || modelMap.agent_overrides?.[meta.name] || modelMap[tier] || modelMap.balanced || "";
+  const fallbackModel = modelMap.agent_overrides?.[meta.name] || modelMap[tier] || modelMap.balanced || "";
   const description = (meta.description || "").replace(/"/g, '\\"');
 
   if (platform === "antigravity") {
+    const safeTierModel = ANTIGRAVITY_FRONTMATTER_MODELS.has(modelMap[tier])
+      ? modelMap[tier]
+      : ANTIGRAVITY_FRONTMATTER_MODELS.has(modelMap.balanced)
+        ? modelMap.balanced
+        : "pro";
+    const frontmatterModel =
+      userOverride && ANTIGRAVITY_FRONTMATTER_MODELS.has(userOverride)
+        ? userOverride
+        : ANTIGRAVITY_FRONTMATTER_MODELS.has(fallbackModel)
+          ? fallbackModel
+          : safeTierModel;
     return [
       "---",
       `name: ${meta.name}`,
       `description: "${description}"`,
-      `model: ${mappedModel}`,
+      `model: ${frontmatterModel}`,
       "---",
       "",
       body.trimStart(),
     ].join("\n");
   }
+
+  const mappedModel = userOverride || fallbackModel;
 
   if (platform === "copilot") {
     return [
@@ -209,6 +223,21 @@ function buildAntigravity() {
   fs.copyFileSync(path.join(CORE_DIR, "AGENTS.md"), path.join(out, "rules", "AGENTS.md"));
 
   copyDirRecursive(path.join(CORE_DIR, "skills"), path.join(out, "skills"));
+  const agyReviewerOverride =
+    resolveReviewerOverride(userCfg, "antigravity") ||
+    sanitizeModelName(modelMap.agent_overrides?.reviewer);
+  if (agyReviewerOverride && !ANTIGRAVITY_FRONTMATTER_MODELS.has(agyReviewerOverride)) {
+    fs.writeFileSync(
+      path.join(out, "rules", "reviewer-override.md"),
+      [
+        "# Local Reviewer Model Override",
+        "",
+        `- When invoking the \`reviewer\` subagent, explicitly pass \`Model: "${agyReviewerOverride}"\` (configured via \`~/.ai-sdd-flow.json\` or \`adapters/antigravity/model-map.json\`).`,
+        "",
+      ].join("\n"),
+      "utf8"
+    );
+  }
   if (fs.existsSync(path.join(CORE_DIR, "references"))) {
     copyDirRecursive(path.join(CORE_DIR, "references"), path.join(out, "references"));
   }
