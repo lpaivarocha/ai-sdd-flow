@@ -236,6 +236,16 @@ describe("ai-sdd-flow — Engineering Standards Foundation & Adversarial Cross-F
       const installedOverride = path.join(tmpProj, ".agents", "plugins", "ai-sdd-flow", "rules", "reviewer-override.md");
       assert.equal(fs.existsSync(installedOverride), true, "Installed plugin must include reviewer-override.md");
 
+      // Model name without explicit effort (e.g. 'Gemini Carbon') emits dynamic effort-matching instruction
+      assert.equal(runCli(["config", "--reviewer-model", "Gemini Carbon", "--platform", "antigravity"], env).status, 0);
+      assert.equal(runCli(["build"], env).status, 0);
+      assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/reviewer.md"), "utf8"), new RegExp(`^model:\\s*${agyMap.reasoning}$`, "m"));
+      const dynamicOverride = fs.readFileSync(path.join(tmpDist, "antigravity/rules/reviewer-override.md"), "utf8");
+      assert.match(dynamicOverride, /matching the orchestrator's current effort level/i);
+      assert.match(dynamicOverride, /"Gemini Carbon \(Low\)"/);
+      assert.match(dynamicOverride, /"Gemini Carbon \(Medium\)"/);
+      assert.match(dynamicOverride, /"Gemini Carbon \(High\)"/);
+
       // Valid Antigravity frontmatter tiers (e.g. 'flash', 'inherit') write directly into frontmatter without emitting reviewer-override.md
       for (const tierAlias of ["flash", "inherit"]) {
         assert.equal(runCli(["config", "--reviewer-model", tierAlias, "--platform", "antigravity"], env).status, 0);

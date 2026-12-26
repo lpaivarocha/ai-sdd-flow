@@ -227,12 +227,16 @@ function buildAntigravity() {
     resolveReviewerOverride(userCfg, "antigravity") ||
     sanitizeModelName(modelMap.agent_overrides?.reviewer);
   if (agyReviewerOverride && !ANTIGRAVITY_FRONTMATTER_MODELS.has(agyReviewerOverride)) {
+    const hasExplicitEffort = /\((?:low|medium|high|xhigh|extra)\)\s*$/i.test(agyReviewerOverride);
+    const overrideInstruction = hasExplicitEffort
+      ? `- When invoking the \`reviewer\` subagent, explicitly pass \`Model: "${agyReviewerOverride}"\` (configured via \`~/.ai-sdd-flow.json\` or \`adapters/antigravity/model-map.json\`).`
+      : `- When invoking the \`reviewer\` subagent, use \`"${agyReviewerOverride}"\` matching the orchestrator's current effort level (e.g., \`"${agyReviewerOverride} (Low)"\`, \`"${agyReviewerOverride} (Medium)"\`, or \`"${agyReviewerOverride} (High)"\`; if the orchestrator is on \`XHigh\`/\`Extra\` and the target model does not support it, fall back to \`High\`) — configured via \`~/.ai-sdd-flow.json\` or \`adapters/antigravity/model-map.json\`.`;
     fs.writeFileSync(
       path.join(out, "rules", "reviewer-override.md"),
       [
         "# Local Reviewer Model Override",
         "",
-        `- When invoking the \`reviewer\` subagent, explicitly pass \`Model: "${agyReviewerOverride}"\` (configured via \`~/.ai-sdd-flow.json\` or \`adapters/antigravity/model-map.json\`).`,
+        overrideInstruction,
         "",
       ].join("\n"),
       "utf8"
