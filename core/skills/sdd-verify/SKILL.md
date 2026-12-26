@@ -31,8 +31,9 @@ Run the **Final Verification Commands** defined in `plan.md` (full test suite, l
      - If `FAIL` due to **Missing Acceptance Criteria**: return to `sdd-implement` to close the gap with a test.
   2. Delegate to **`reviewer`** (`model_tier: reasoning`) in a clean context. For large or high-risk changes, invoke in parallel with read-only **Focused Lenses**: `Correctness & Edge Cases`, `Security & Contracts`, and `Test Quality & AI-TDD`.
 
-**Handling Findings:**
-- Fix all `Blocker` and `Major` findings and re-run tests after fixing.
+**Handling Findings & Convergence Loop:**
+- **Completion claims (`[x]`) are not evidence:** verify real code behavior and test output against every `AC-XX`, classifying gaps as `missing`, `partial`, or `contradicts`.
+- Fix all `Blocker`, `Major`, and `AC-XX` gaps; if rework is required, append corrective tasks (append-only, never deleting prior tasks) to `plan.md`, re-run tests, and re-verify until converged.
 - Address `Minor` items when safe and within scope; skip `Nit` items that cause unnecessary churn.
 
 ### 4. Final Verification Report

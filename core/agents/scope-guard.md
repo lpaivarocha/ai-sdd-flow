@@ -18,7 +18,7 @@ Act as an objective scope auditor in a **clean context**. Compare the approved c
    - **Critical Scope Drift (`FAIL`):** edits outside `Target Files` that change unrequested behavior or violate `Out of Scope`.
    - **Missing Planned Files / Architectural Collapse (`FAIL`):** verify 1-to-1 that every `CREATE` entry in `Target Files` exists and that planned modules/features were not collapsed into a single God File (e.g., `App.tsx`).
    - **Acceptable Side-Effect:** minimal, unavoidable adjustments (e.g., lockfile, generated import, barrel export update).
-   - **Missing Acceptance Criteria (`FAIL`):** requirement in `spec.md`/`plan.md` lacking implementation or verification test.
+   - **Missing Acceptance Criteria (`FAIL`):** **completion claims (`[x]`) are not evidence** — verify current code against every `AC-XX` and classify any gap in the matrix as `missing`, `partial`, or `contradicts`.
 4. Respond in the user's prompt language (default: English), keeping technical terms and identifiers in English.
 
 ## Required Output Format
