@@ -164,10 +164,12 @@ describe("ai-sdd-flow — Engineering Standards Foundation & Adversarial Cross-F
       const initArchive = runCli(["config", "--archive-repo", archivePath], env);
       assert.equal(initArchive.status, 0, initArchive.stderr);
 
-      // 2. Reject invalid flag invocations (missing value, blank, newline injection, mutually exclusive, bad platform)
+      // 2. Reject invalid flag invocations (missing value, blank, newline/quote/backtick injection, mutually exclusive, bad platform)
       assert.equal(runCli(["config", "--reviewer-model"], env).status, 1, "Must reject missing value");
       assert.equal(runCli(["config", "--reviewer-model", "   "], env).status, 1, "Must reject whitespace-only");
       assert.equal(runCli(["config", "--reviewer-model", "evil\nread_only: false"], env).status, 1, "Must reject newline");
+      assert.equal(runCli(["config", "--reviewer-model", 'bad"quote'], env).status, 1, "Must reject double quote");
+      assert.equal(runCli(["config", "--reviewer-model", "bad`tick"], env).status, 1, "Must reject backtick");
       assert.equal(
         runCli(["config", "--reviewer-model", "x", "--clear-reviewer-model"], env).status,
         1,
@@ -179,8 +181,8 @@ describe("ai-sdd-flow — Engineering Standards Foundation & Adversarial Cross-F
         "Must reject unknown platform"
       );
 
-      // 3. Set per-platform overrides with whitespace trimming and verify build reminder
-      const setAgy = runCli(["config", "--reviewer-model", "  agy-cross-family  "], env);
+      // 3. Set per-platform overrides (custom display name for antigravity + aliases for claude/copilot)
+      const setAgy = runCli(["config", "--reviewer-model", "  Gemini Carbon (High)  "], env);
       assert.equal(setAgy.status, 0, setAgy.stderr);
       assert.match(setAgy.stdout, /Re-run.*build.*install antigravity/i);
 
@@ -192,22 +194,65 @@ describe("ai-sdd-flow — Engineering Standards Foundation & Adversarial Cross-F
 
       const saved = JSON.parse(fs.readFileSync(cfgFile, "utf8"));
       assert.equal(saved.archiveRepo, path.resolve(archivePath), "Must preserve archiveRepo");
-      assert.equal(saved.reviewerModels.antigravity, "agy-cross-family", "Must trim model name");
+      assert.equal(saved.reviewerModels.antigravity, "Gemini Carbon (High)", "Must trim model name");
       assert.equal(saved.reviewerModels["claude-code"], "claude-cross-model");
       assert.equal(saved.reviewerModels.copilot, "copilot-cross-model");
 
       // 4. Verify doctor reflects configured reviewerModels
       const docOut = runCli(["doctor"], env);
       assert.equal(docOut.status, 0, docOut.stderr);
-      assert.match(docOut.stdout, /agy-cross-family/);
+      assert.match(docOut.stdout, /Gemini Carbon \(High\)/);
 
-      // 5. Build into isolated tmpDist and verify all 3 adapters apply override ONLY to reviewer
+      // 5. Build into isolated tmpDist and verify all 3 adapters apply override safely ONLY to reviewer
       assert.equal(runCli(["build"], env).status, 0);
 
-      assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/reviewer.md"), "utf8"), /^model:\s*agy-cross-family$/m);
+      // Antigravity frontmatter must keep a safe tier ('pro') for custom display names so plugin loader never drops reviewer,
+      // and emit a dedicated rules/reviewer-override.md without mutating skills/SKILL.md or rules/AGENTS.md
+      assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/reviewer.md"), "utf8"), new RegExp(`^model:\\s*${agyMap.reasoning}$`, "m"));
+      assert.match(
+        fs.readFileSync(path.join(tmpDist, "antigravity/rules/reviewer-override.md"), "utf8"),
+        /Model: "Gemini Carbon \(High\)"/
+      );
+      assert.equal(
+        fs.readFileSync(path.join(tmpDist, "antigravity/rules/AGENTS.md"), "utf8"),
+        readText("core/AGENTS.md"),
+        "Override must not mutate rules/AGENTS.md"
+      );
+      for (const skill of ["sdd-verify", "sdd-audit"]) {
+        assert.equal(
+          fs.readFileSync(path.join(tmpDist, `antigravity/skills/${skill}/SKILL.md`), "utf8"),
+          readText(`core/skills/${skill}/SKILL.md`),
+          `Override must not mutate skills/${skill}/SKILL.md`
+        );
+      }
       assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/architect.md"), "utf8"), new RegExp(`^model:\\s*${agyMap.reasoning}$`, "m"));
       assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/explorer.md"), "utf8"), new RegExp(`^model:\\s*${agyMap.fast}$`, "m"));
       assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/scope-guard.md"), "utf8"), new RegExp(`^model:\\s*${agyMap.fast}$`, "m"));
+
+      // Verify `install antigravity --target` deploys reviewer-override.md and removes stale override after clear + reinstall
+      const tmpProj = path.join(tmpDir, "target-proj");
+      fs.mkdirSync(tmpProj, { recursive: true });
+      assert.equal(runCli(["install", "antigravity", "--target", tmpProj], env).status, 0);
+      const installedOverride = path.join(tmpProj, ".agents", "plugins", "ai-sdd-flow", "rules", "reviewer-override.md");
+      assert.equal(fs.existsSync(installedOverride), true, "Installed plugin must include reviewer-override.md");
+
+      // Model name without explicit effort (e.g. 'Gemini Carbon') emits dynamic effort-matching instruction
+      assert.equal(runCli(["config", "--reviewer-model", "Gemini Carbon", "--platform", "antigravity"], env).status, 0);
+      assert.equal(runCli(["build"], env).status, 0);
+      assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/reviewer.md"), "utf8"), new RegExp(`^model:\\s*${agyMap.reasoning}$`, "m"));
+      const dynamicOverride = fs.readFileSync(path.join(tmpDist, "antigravity/rules/reviewer-override.md"), "utf8");
+      assert.match(dynamicOverride, /matching the orchestrator's current effort level/i);
+      assert.match(dynamicOverride, /"Gemini Carbon \(Low\)"/);
+      assert.match(dynamicOverride, /"Gemini Carbon \(Medium\)"/);
+      assert.match(dynamicOverride, /"Gemini Carbon \(High\)"/);
+
+      // Valid Antigravity frontmatter tiers (e.g. 'flash', 'inherit') write directly into frontmatter without emitting reviewer-override.md
+      for (const tierAlias of ["flash", "inherit"]) {
+        assert.equal(runCli(["config", "--reviewer-model", tierAlias, "--platform", "antigravity"], env).status, 0);
+        assert.equal(runCli(["build"], env).status, 0);
+        assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/reviewer.md"), "utf8"), new RegExp(`^model:\\s*${tierAlias}$`, "m"));
+        assert.equal(fs.existsSync(path.join(tmpDist, "antigravity/rules/reviewer-override.md")), false);
+      }
 
       assert.match(fs.readFileSync(path.join(tmpDist, "claude-code/.claude/agents/reviewer.md"), "utf8"), /^model:\s*claude-cross-model$/m);
       assert.match(fs.readFileSync(path.join(tmpDist, "claude-code/.claude/agents/architect.md"), "utf8"), new RegExp(`^model:\\s*${claudeMap.reasoning}$`, "m"));
@@ -215,12 +260,15 @@ describe("ai-sdd-flow — Engineering Standards Foundation & Adversarial Cross-F
       assert.match(fs.readFileSync(path.join(tmpDist, "copilot/.github/agents/reviewer.agent.md"), "utf8"), /\(copilot-cross-model\)/);
       assert.ok(fs.readFileSync(path.join(tmpDist, "copilot/.github/agents/architect.agent.md"), "utf8").includes(copilotMap.reasoning));
 
-      // 6. Clearing antigravity restores antigravity default WITHOUT clobbering claude-code or copilot
+      // 6. Clearing antigravity restores antigravity default, removes stale installed override, and preserves claude-code/copilot
       assert.equal(runCli(["config", "--clear-reviewer-model", "--platform", "antigravity"], env).status, 0);
+      assert.equal(runCli(["install", "antigravity", "--target", tmpProj], env).status, 0);
+      assert.equal(fs.existsSync(installedOverride), false, "Reinstall after clear must remove stale reviewer-override.md");
       assert.equal(runCli(["build"], env).status, 0);
 
       assert.match(fs.readFileSync(path.join(tmpDist, "antigravity/agents/reviewer.md"), "utf8"), new RegExp(`^model:\\s*${agyMap.reasoning}$`, "m"));
       assert.match(fs.readFileSync(path.join(tmpDist, "claude-code/.claude/agents/reviewer.md"), "utf8"), /^model:\s*claude-cross-model$/m);
+      assert.match(fs.readFileSync(path.join(tmpDist, "copilot/.github/agents/reviewer.agent.md"), "utf8"), /\(copilot-cross-model\)/);
 
       // 7. Reject corrupted user config without silently overwriting it
       fs.writeFileSync(cfgFile, "{ broken json", "utf8");

@@ -9,6 +9,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 
 const EXPECTED_SKILLS = [
+  "sdd-audit",
   "sdd-implement",
   "sdd-init",
   "sdd-meta-author",
@@ -55,7 +56,7 @@ test("AC-01: repository source files contain no legacy ai-sdlc-kit or sdlc- refe
   );
 });
 
-test("AC-02: core/skills contains the 9 sdd-* skills with matching frontmatter names", () => {
+test("AC-02: core/skills contains the 10 sdd-* skills with matching frontmatter names", () => {
   const skillsDir = path.join(ROOT, "core", "skills");
   const actualDirs = fs
     .readdirSync(skillsDir, { withFileTypes: true })
