@@ -32,6 +32,7 @@ Create `.ai-works/<work>/plan.md` containing:
 - **AI-TDD & Verification Strategy:** **Scoped Test Command** and **Final Verification Commands**.
 - **Tasks (Executable Checklist):** small, ordered tasks (`T-01`, `T-02`...) referencing `AC-XX`, `Target Files`, `Deps: none | T-XX` (to flag independent parallel lanes in `SDD Full` while keeping sequential execution wherever dependencies exist), and verification; `T-FINAL` must include `sdd-verify` (`reviewer` in `SDD Light`; `scope-guard` + `reviewer` in `SDD Full`) and full verification.
 - **Risks & Mitigations.**
+- **Pre-Approval Consistency Check (Read-Only Self-Audit):** before triggering the Approval Gate, verify: (1) every `AC-XX` maps to at least one task, (2) every task file appears in `Target Files`, (3) zero unresolved placeholders (`TODO`, `???`, `<placeholder>`), pending `[NEEDS CLARIFICATION]` tags, unconfirmed `ASSUMPTION`s, or unquantified vague adjectives remain, and (4) zero terminology drift exists between `spec.md` and `plan.md` (or internally in `SDD Light`).
 
 ### 3. Update `session.md` & Trigger Approval Gate
 - Update `.ai-works/<work>/session.md` to `Current Phase: Approval Gate`.

@@ -28,7 +28,7 @@ Once confirmed (or explicitly requested), generate `Work ID` as `YYYYMMDD-short-
 - `.ai-works/<YYYYMMDD-slug>/scratch/`
 
 ### 3. Structured Interview (Short Rounds)
-Ask concise questions (3–5 per round) covering only unresolved ambiguities:
+Ask concise questions (3–5 per round) covering only unresolved ambiguities. When presenting design options, include one plain-language **"Why it matters"** line and an explicit **recommended option**:
 1. **Problem & Goal** (what must change for the user/system).
 2. **In Scope vs. Out of Scope** (cut scope ambiguity early).
 3. **Business Rules & Edge Cases** (validations, empty states, errors, permissions).
@@ -39,6 +39,7 @@ Repeat short rounds only until no blocking decisions remain. When closing discov
 ### 4. Write `spec.md`
 Fill `.ai-works/<YYYYMMDD-slug>/spec.md` using the `spec.md` template (`sdd-init/references/templates/spec.md` or `core/templates/spec.md`), ensuring:
 - Every `Acceptance Criterion` has an ID (`AC-01`, `AC-02`, ...), a `Verification Type` (`unit`, `integration`, `contract`, `build`), and a concrete `How to Verify`.
+- **Anti-Ambiguity:** ban unquantified vague adjectives (`fast`, `scalable`, `robust`, `intuitive`) — replace with measurable criteria, or tag explicitly as `[NEEDS CLARIFICATION]` (blocking unknown) or `ASSUMPTION` (reversible default to confirm) instead of silently guessing.
 - `Out of Scope` is explicit (audited later by `scope-guard`).
 - All resolved decisions are captured in `Open Questions Resolved`.
 
