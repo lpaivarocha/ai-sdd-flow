@@ -30,6 +30,9 @@ describe("ai-sdd-flow — Spec-Kit Quality Refinements (v2.6.0)", () => {
     assert.match(content, /measurable criteria/i);
     assert.match(content, /Why it matters/i);
     assert.match(content, /recommended option/i);
+
+    const specTpl = readText("core/templates/spec.md");
+    assert.match(specTpl, /Given <context>, When <action>, Then <observable outcome>/);
   });
 
   it("AC-02: sdd-plan runs a Pre-Approval Consistency Check covering ACs, Target Files, placeholders/tags/vague terms, and terminology drift", () => {
