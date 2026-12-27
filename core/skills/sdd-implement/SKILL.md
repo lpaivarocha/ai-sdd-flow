@@ -30,7 +30,7 @@ For each pending task in `plan.md` `## Tasks`:
    - If the target code is not testable, extract pure logic into a testable unit within scope first.
    - Run the **Scoped Test Command** and confirm the expected failure (for new behavior or bugfixes).
 2. **Implement Clean Modular Code (`Green`):**
-   - Follow `../../references/engineering-standards.md` and the planned file decomposition — create every `CREATE` entry in `Target Files`; **never collapse separate planned modules/features into a single God File** (e.g., `App.tsx`).
+   - Follow `../../references/engineering-standards.md` and the planned file decomposition — create every `CREATE` entry in `Target Files`, keep **thin entrypoints** passing the **Boundary Litmus Test**, and **never collapse separate planned modules/responsibilities into a single God File**.
    - Keep code, variables, and identifiers idiomatic and in **English**.
 3. **Verify with Real Evidence (`Refactor & Check`):**
    - Run the **Scoped Test Command** with concise runner flags (avoid dumping verbose logs into context).
