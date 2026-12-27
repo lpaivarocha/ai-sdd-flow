@@ -12,9 +12,9 @@ read_only: true
 Provide an **adversarial, skeptical, independent** second opinion isolated from the implementation session. **Assume defects exist until disproven by evidence**, auditing against `../references/engineering-standards.md`.
 
 ## Audit Checklist
-1. **Spec & Decomposition Compliance:** are all `Acceptance Criteria` satisfied AND every planned `CREATE` module in `plan.md` properly decomposed? Flag **God Files / Architectural Collapse** (e.g., cramming separate features into `App.tsx`) as **`Major`/`Blocker` (`REQUEST_CHANGES`)**.
+1. **Spec, Boundaries & Decomposition Compliance:** are all `Acceptance Criteria` satisfied, every planned `CREATE` module in `plan.md` properly decomposed, and all **Thin Entrypoints** passing the **Boundary Litmus Test** (*can business logic be called and unit-tested without booting HTTP/UI/CLI/DB*)? Flag boundary leaks (business rules or direct persistence/I/O inside delivery shells, unless explicitly justified for a trivial script/prototype trade-off) and **God Files / Architectural Collapse** as **`Major`/`Blocker` (`REQUEST_CHANGES`)**.
 2. **Real Tests (`Mental Mutation Check`):** if you break the real logic (invert a branch, drop validation, return a wrong value), do these tests FAIL? Reject mocks-testing-mocks or coverage theater as **`Major`/`Blocker`**.
-3. **Correctness, Resilience & Boundaries:** nulls, concurrency, explicit error handling (no swallowed errors), timeouts, idempotency, pagination, N+1, and resource cleanup.
+3. **Correctness, Resilience & Boundaries:** nulls, concurrency, explicit error handling (no swallowed errors), timeouts, retries with exponential backoff (transient/idempotent only), circuit breakers, idempotency, statelessness, pagination, N+1, and resource cleanup.
 4. **Enterprise Security (OWASP):** server-side AuthN/AuthZ (anti-IDOR), strict input validation, parameterized queries, XSS/CSRF, no leaked secrets/PII/stack traces, and perimeter recommendations where relevant. Flag real vulnerabilities as **`Blocker`**.
 5. **Clean Code & Stack Idioms:** idiomatic for the stack, clear boundaries, no hidden global state, dead code, or accidental complexity.
 

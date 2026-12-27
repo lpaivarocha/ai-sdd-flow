@@ -27,7 +27,7 @@ Bring structure, predictability, and auditability to AI-assisted engineering so 
 
 | Pillar | How `ai-sdd-flow` delivers it |
 | :--- | :--- |
-| **Engineering Standards & Quality First** | Engineering quality always outweighs token savings. A shared `core/references/engineering-standards.md` anchors critical discovery (*No Sycophancy*), pragmatic architecture (4 invariants, anti-God File), real tests (*Mental Mutation Check*), OWASP security (app + perimeter), and production readiness. |
+| **Engineering Standards & Quality First** | Engineering quality always outweighs token savings. A shared `core/references/engineering-standards.md` anchors critical discovery (*No Sycophancy*), proportional architecture (4 invariants, thin entrypoints + *Boundary Litmus Test*, anti-God File), real tests (*Mental Mutation Check*), OWASP security (app + perimeter), and production readiness (resilience + perimeter scaling). |
 | **Token Efficiency** | Ultra-lean `AGENTS.md` (< 120 lines), *Progressive Disclosure* in skills/references, compact `codebase-map.md` (< 150 lines), explicit `Target Files`, scoped tests during implementation, and **Model Tiering** (`fast` for exploration/scope checks, `reasoning` only where it pays off). |
 | **Real Session Continuity** | Each work keeps a `.ai-works/<YYYYMMDD-slug>/session.md` (*save-game* header + append-only `Interaction Log` with verbatim user prompts/answers). On `resume`, the agent reads only **lines 1–55** to stay token-efficient. |
 | **Controlled Autonomy** | **Interactive Discovery** (`sdd-spec` + `sdd-plan`) → mandatory **Approval Gate** (where you pick the **`Base Branch`** and **`Execution Mode`**: `Autonomous` or `Supervised`) → `sdd-implement` audited independently by `scope-guard` and `reviewer`. |

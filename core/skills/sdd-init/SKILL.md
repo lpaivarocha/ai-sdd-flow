@@ -16,13 +16,13 @@ Initialize the SDD project structure in a target repository, creating living doc
 
 ### 1. Identify Greenfield vs. Brownfield
 - **Existing project (`Brownfield`):** delegate initial mapping to **`explorer`** (`model_tier: fast`) to capture stack, top-level tree, entrypoints, actual build/test/lint commands, and local conventions.
-- **New project (`Greenfield`):** ask 3–5 concise questions (project name, goal, target stack, architecture, test strategy).
+- **New project (`Greenfield`):** ask 3–5 concise questions covering project name, goal, target stack, **project profile** (*script/prototype* vs. *production/enterprise/portfolio*), test strategy, and upfront alignment across the **3 architectural axes** in `../../references/engineering-standards.md`: (1) **Boundaries & Dependencies** (*Layered*, *Clean/Hexagonal — Ports & Adapters*, persistence abstraction/DI), (2) **Communication** (sync contracts vs. events/Pub-Sub), and (3) **Resilience & Scaling** (in-app fault tolerance + perimeter scaling). Record agreed choices in `docs/project/architecture.md` and suggest an initial `ADR` in `docs/adr/` for lasting structural choices.
 
 ### 2. Create / Update Versioned Project Structure
 Use templates from `./references/templates/` (or `core/templates/` in the source repo), adapting to discovered facts without overwriting useful existing content:
 - `AGENTS.md` — local rules, stack, and real commands (`build`, `scoped test`, `full test`, `lint`). If it already exists, propose a merge preserving existing rules.
 - `docs/project/overview.md` — vision, personas, In Scope / Out of Scope.
-- `docs/project/architecture.md` — stack, layers, integrations, and testability principles.
+- `docs/project/architecture.md` — stack, project profile, architectural style, dependency boundaries, communication, resilience/perimeter scaling, and testability principles.
 - `docs/project/codebase-map.md` — **compact map strictly <= 150 lines** (directory layout, entrypoints, key modules, fast commands, and gotchas).
 - `docs/adr/` — ready for future `ADR`s (add a short `README.md` or `.gitkeep` if empty).
 
