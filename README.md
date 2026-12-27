@@ -41,7 +41,7 @@ Bring structure, predictability, and auditability to AI-assisted engineering so 
 
 The kit uses **three tracks** to avoid unnecessary bureaucracy and save tokens:
 
-- **`Fast-Track` (`<= 2` files, low risk):** small fix or isolated change → confirm understanding, create `hotfix/*`/`feature/*`, apply minimal edit + test, review `README.md`/`docs/` if usage/commands/config changed, run `scan-secrets`, and open a PR (no `.ai-works/`, no subagents).
+- **`Fast-Track` (`<= 2` files, low risk):** small fix or isolated change → confirm understanding, create `hotfix/*`/`feature/*`, apply minimal edit + test, review `README.md`/`docs/` if usage/commands/config changed, run `scan-secrets`, and open a PR (no `.ai-works/`, no subagents; defaults to `SDD Light` for auth/payments, schema/API contracts, or new dependencies unless overridden).
 - **`SDD Light` (`3–5` files, no structural change):** unified `.ai-works/<YYYYMMDD-slug>/plan.md` (`Scope`, `AC-XX`, `Target Files`, `Tasks`) + `session.md`, keeping the **Approval Gate** and using only **1** subagent (`reviewer`) in `sdd-verify`.
 - **`SDD Full` (`> 5` files or architectural change):** full lifecycle:
 
