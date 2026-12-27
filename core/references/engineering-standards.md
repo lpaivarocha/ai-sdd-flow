@@ -22,6 +22,7 @@
 - Test observable behavior and contracts, never brittle internal implementation details.
 - **Mental Mutation Check (Mandatory in Review):** *"If I break the real logic (invert a condition, drop a validation, return a wrong value), does this test FAIL?"* Tests that mock away the logic under test or only assert mock call counts are **coverage theater** (`Major`/`Blocker`).
 - Keep tests deterministic (no real network, clock dependence, or order coupling); combine fast unit tests on pure domain logic with real integration/contract tests at boundaries.
+- **Safety Net Before Refactoring:** write **characterization tests** to lock current observable behavior before refactoring untested legacy code.
 
 ## 5. Enterprise Security by Design (App + Perimeter)
 ### In-App Controls (Mandatory in Code)

@@ -13,7 +13,7 @@ Run an evidence-backed, read-only engineering health check on an entire reposito
 - **Strictly Read-Only:** forbidden to edit production code, refactor files, or commit during `sdd-audit`.
 - **Never create `.ai-works/` silently:** display the report in chat by default; write an artifact only if the user explicitly asks to save it.
 - **Anti-Telephone Rule:** subagents must read files directly from disk — never pass paraphrased summaries instead of real paths.
-- **Evidence Required (`file:line`):** every finding must cite real `file:line` paths (or real command output). Reject generic textbook advice.
+- **Evidence Required & Confidence Tagging:** tag observations as `CONFIRMED` (verified at `file:line` or real command output), `INFERRED` (deduced from patterns — may be wrong), or `GAP` (not determinable from code — needs human validation). Reject generic textbook advice.
 
 ## Steps
 
@@ -39,5 +39,5 @@ Delegate to **`reviewer`** (`model_tier: reasoning`, using configured `--reviewe
 Present a concise, prioritized report in chat (or save to `.ai-works/<YYYYMMDD>-audit-<scope>/audit-report.md` only if requested by the user):
 - **SDD & Hygiene Compliance:** checklist (`PASS` / `MISSING` / `OUTDATED` — offer `sdd-init` if uninitialized).
 - **Engineering Scorecard:** status per pillar (`Healthy` | `Needs Attention` | `At Risk`) across Specs/Docs, Architecture, Clean Code, Real Tests, Security (App + Perimeter), and Production Readiness.
-- **Prioritized Findings (`Blocker`, `Major`, `Minor`):** exact `file:line` + concrete fix, separated into **Code Fixes** vs. **Perimeter / Infrastructure Recommendations**.
-- **Remediation Roadmap:** group top fixes into 2–4 actionable work candidates (`Fast-Track`, `SDD Light`, or `SDD Full`) and ask which block (if any) the user wants to tackle next.
+- **Prioritized Findings (`Blocker`, `Major`, `Minor`):** `[CONFIRMED|INFERRED|GAP]` + `file:line` (when applicable) + concrete fix, separated into **Code Fixes** vs. **Perimeter / Infrastructure Recommendations**.
+- **Remediation Roadmap:** prioritize top fixes by real **ROI** (**hotpath**, coupling, and change frequency — **not aesthetics**), grouped into 2–4 actionable work candidates (`Fast-Track`, `SDD Light`, or `SDD Full`), and ask which block (if any) the user wants to tackle next.
